@@ -1,0 +1,7 @@
+{
+  "semesters": {"semester-5": "סמסטר 5"},
+  "courses": {"semester-5/space-engineering": "יסודות הנדסת חלל"},
+  "pages": [
+    {"file": "semester-5/space-engineering/tirgul-5-orbital-transfers.html", "title": "תרגול 5: מעברי מסלול בפולס מישורי", "kind": "תרגול", "added": "2026-12-08"}
+  ]
+}
