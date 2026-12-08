@@ -1,7 +1,23 @@
 {
-  "semesters": {"semester-5": "סמסטר 5"},
-  "courses": {"semester-5/space-engineering": "יסודות הנדסת חלל"},
+  "semesters": {
+    "semester-5": "סמסטר 5"
+  },
+  "courses": {
+    "semester-5/space-engineering": "יסודות הנדסת חלל",
+    "semester-5/viscous-flow": "זרימה צמיגה"
+  },
   "pages": [
-    {"file": "semester-5/space-engineering/tirgul-5-orbital-transfers.html", "title": "תרגול 5: מעברי מסלול בפולס מישורי", "kind": "תרגול", "added": "2026-12-08"}
+    {
+      "file": "semester-5/space-engineering/tirgul-5-orbital-transfers.html",
+      "title": "תרגול 5: מעברי מסלול בפולס מישורי",
+      "kind": "תרגול",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/viscous-flow/lecture-6-lubrication-approximation.html",
+      "title": "הרצאה 6: קירוב הסיכה, זרימה צמיגה ומעבר חום",
+      "kind": "הרצאה",
+      "added": "2026-12-08"
+    }
   ]
 }
