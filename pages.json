@@ -20,7 +20,8 @@
       "file": "semester-5/viscous-flow/lecture-6-lubrication-approximation.html",
       "title": "הרצאה 6: קירוב הסיכה, זרימה צמיגה ומעבר חום",
       "kind": "הרצאה",
-      "added": "2026-12-08"
+      "added": "2026-12-08",
+      "source": "gemini-canvas"
     },
     {
       "file": "semester-5/control-theory/lecture-5-interactive-guide.html",
@@ -80,7 +81,15 @@
       "file": "semester-5/space-engineering/lecture-4-orbital-coordinate-systems.html",
       "title": "הרצאה 4: סימולטור מערכות צירים מסלוליות",
       "kind": "הרצאה",
-      "added": "2026-12-08"
+      "added": "2026-12-08",
+      "source": "html-upload"
     }
-  ]
+  ],
+  "covers": {
+    "semester-5/space-engineering": "space",
+    "semester-5/viscous-flow": "viscous",
+    "semester-5/control-theory": "control",
+    "semester-5/compressible-flow": "compressible",
+    "semester-5/quantum-2": "quantum"
+  }
 }
