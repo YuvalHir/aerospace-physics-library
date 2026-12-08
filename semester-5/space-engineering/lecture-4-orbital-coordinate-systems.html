@@ -1,0 +1,1890 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>סימולטור מערכות צירים מסלוליות — הרצאה 4</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      font-family: 'Heebo', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #060a14;
+      color: #e2e8f0;
+      margin: 0;
+      overflow-x: hidden;
+    }
+    .font-mono-ltr {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+    .ltr-inline {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    /* Custom range sliders */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: #1e293b;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #38bdf8;
+      border: 2px solid #0f172a;
+      box-shadow: 0 0 8px rgba(56, 189, 248, 0.6);
+      cursor: pointer;
+    }
+    /* 3D projected labels */
+    .label-3d {
+      position: absolute;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(6, 10, 20, 0.82);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      white-space: nowrap;
+      backdrop-filter: blur(4px);
+      transition: opacity 0.15s ease;
+      direction: ltr;
+      font-family: 'Inter', 'Heebo', sans-serif;
+      z-index: 10;
+    }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b1120;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .pulse-warn {
+      animation: pulseWarn 1.8s infinite;
+    }
+    @keyframes pulseWarn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(244, 63, 94, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#060a14] text-slate-100">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/80 bg-[#0a101f]/95 backdrop-blur sticky top-0 z-30">
+    <div class="max-w-[1680px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
+          <i data-lucide="orbit" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight">סימולטור מערכות צירים מסלוליות (הרצאה 4)</h1>
+          <p class="text-[11px] sm:text-xs text-slate-400">השוואה אינטראקטיבית: GEF · RA-Dec · אלמנטים מסלוליים (COE) · מערכת פריפוקאלית (PQW) · מישור המלקה</p>
+        </div>
+      </div>
+
+      <!-- Playback & Quick Actions -->
+      <div class="flex items-center gap-2">
+        <button id="btn-play" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-sky-500 hover:bg-sky-400 text-slate-950 transition shadow-sm shadow-sky-500/20">
+          <i data-lucide="pause" class="w-3.5 h-3.5" id="icon-play"></i>
+          <span id="label-play">השהה מסלול</span>
+        </button>
+        <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-lg px-2.5 py-1">
+          <span class="text-[11px] text-slate-400">מהירות:</span>
+          <select id="select-speed" class="bg-transparent text-xs font-mono-ltr text-sky-300 focus:outline-none cursor-pointer">
+            <option value="0.25" class="bg-slate-900">0.25x</option>
+            <option value="1" selected class="bg-slate-900">1x</option>
+            <option value="3" class="bg-slate-900">3x</option>
+            <option value="8" class="bg-slate-900">8x</option>
+          </select>
+        </div>
+        <button id="btn-reset" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition" title="איפוס למסלול ברירת מחדל">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">איפוס</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1680px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left/Main Column: 3D Viewport + Presets + Comparison Panel -->
+    <div class="lg:col-span-7 xl:col-span-8 flex flex-col gap-4">
+
+      <!-- 3D Canvas Card -->
+      <section class="relative rounded-2xl border border-slate-800 bg-[#070c18] overflow-hidden shadow-2xl">
+        <!-- Camera Presets & Layer Bar -->
+        <div class="p-2.5 border-b border-slate-800/80 bg-[#0b1222]/90 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-semibold text-slate-400 ml-1">נקודת מבט:</span>
+            <button data-cam="default" class="cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition">תלת-ממד כללי</button>
+            <button data-cam="gef" class="cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">GEF (משווני)</button>
+            <button data-cam="pqw" class="cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">מישור המסלול (PQW 2D)</button>
+            <button data-cam="radec" class="cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">ספרה שמימית (RA-Dec)</button>
+            <button data-cam="node" class="cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">קו הצמתים ו-i</button>
+          </div>
+          <div class="text-[11px] text-slate-400 flex items-center gap-1">
+            <i data-lucide="move-3d" class="w-3.5 h-3.5 text-slate-500"></i>
+            <span>גרור לסיבוב · גלגל לזום</span>
+          </div>
+        </div>
+
+        <!-- Viewport Container -->
+        <div id="viewport-container" class="relative w-full h-[380px] sm:h-[460px] lg:h-[510px] select-none cursor-grab active:cursor-grabbing">
+          <div id="labels-layer" class="absolute inset-0 overflow-hidden pointer-events-none"></div>
+
+          <!-- Live Singularity Banner Overlay -->
+          <div id="singularity-banner" class="hidden absolute top-3 right-3 left-3 sm:left-auto sm:max-w-md z-20 rounded-xl bg-rose-950/90 border border-rose-500/60 p-2.5 backdrop-blur-md shadow-lg pulse-warn">
+            <div class="flex items-start gap-2">
+              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
+              <div class="text-xs leading-relaxed">
+                <div class="font-bold text-rose-200" id="singularity-title">זוהתה סינגולריות גיאומטרית!</div>
+                <div class="text-rose-100/90 mt-0.5" id="singularity-desc"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Legend Overlay -->
+          <div class="absolute bottom-2.5 right-2.5 left-2.5 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-10">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 bg-[#060a14]/80 border border-slate-800/90 rounded-lg px-2.5 py-1.5 backdrop-blur text-[11px]">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>GEF (<span class="ltr-inline">Î,Ĵ,K̂</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>PQW (<span class="ltr-inline">p̂,q̂,ŵ</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>צומת (<span class="ltr-inline">N</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>אקסצנטריות (<span class="ltr-inline">e</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-purple-400"></span>תנע זוויתי (<span class="ltr-inline">h</span>)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-teal-400"></span>RA-Dec (<span class="ltr-inline">α,δ</span>)</span>
+            </div>
+            <div id="orbit-regime-badge" class="bg-[#060a14]/85 border border-slate-700/80 rounded-lg px-2.5 py-1 text-[11px] font-medium text-sky-300 backdrop-blur">
+              מסלול פרוגרדי (Prograde)
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Layer Toggles Bar -->
+        <div class="p-2.5 border-t border-slate-800/80 bg-[#0b1222]/90 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-[11px] font-semibold text-slate-400 ml-1">שכבות תצוגה:</span>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer hover:border-sky-500/50 transition">
+            <input type="checkbox" id="toggle-gef" checked class="accent-sky-400" />
+            <span>צירי GEF</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer hover:border-amber-500/50 transition">
+            <input type="checkbox" id="toggle-pqw" checked class="accent-amber-400" />
+            <span>פריפוקאלי PQW</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer hover:border-teal-500/50 transition">
+            <input type="checkbox" id="toggle-radec" checked class="accent-teal-400" />
+            <span>ספרה שמימית (α, δ)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer hover:border-indigo-500/50 transition">
+            <input type="checkbox" id="toggle-ecliptic" checked class="accent-indigo-400" />
+            <span>מישור המלקה (ε)</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700/80 cursor-pointer hover:border-emerald-500/50 transition">
+            <input type="checkbox" id="toggle-vectors" checked class="accent-emerald-400" />
+            <span>וקטורים (N, h, e, v)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Tabs Section: Live Data / Pros & Cons / Algorithms -->
+      <section class="rounded-2xl border border-slate-800 bg-[#0b1222]/90 overflow-hidden shadow-xl">
+        <div class="flex border-b border-slate-800 bg-[#090f1d] overflow-x-auto">
+          <button data-tab="proscons" class="tab-btn flex-1 min-w-[150px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-sky-400 text-sky-300 bg-sky-500/10 flex items-center justify-center gap-2 transition">
+            <i data-lucide="scale" class="w-4 h-4"></i>
+            <span>יתרונות, חסרונות ונקודות תורפה</span>
+          </button>
+          <button data-tab="live" class="tab-btn flex-1 min-w-[140px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+            <i data-lucide="activity" class="w-4 h-4"></i>
+            <span>השוואת נתונים בזמן אמת</span>
+          </button>
+          <button data-tab="algo" class="tab-btn flex-1 min-w-[140px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition">
+            <i data-lucide="calculator" class="w-4 h-4"></i>
+            <span>אלגוריתמי המרה (הרצאה 4)</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: Pros & Cons (Default active since user specifically asked to see pros & cons!) -->
+        <div id="tab-proscons" class="tab-panel p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs text-slate-300 leading-relaxed">
+              כל מערכת צירים מתארת את <strong>אותו הלוויין בדיוק</strong>, אך לכל אחת יתרונות הנדסיים ונקודות כשל שונות. לחץ על כפתורי <strong>"נסה בסימולציה"</strong> כדי לראות כל חולשה או יתרון מתרחשים בשידור חי בתלת-ממד.
+            </p>
+          </div>
+
+          <!-- 4 Coordinate System Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+            <!-- GEF Card -->
+            <div class="rounded-xl border border-sky-500/30 bg-[#0d1629] p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-sky-400"></span>
+                    <h3 class="text-sm font-bold text-sky-300">1. מערכת משוונית גיאוצנטרית (GEF)</h3>
+                  </div>
+                  <span class="text-[10px] font-mono-ltr px-2 py-0.5 rounded bg-sky-500/15 text-sky-300 border border-sky-500/30">r(X,Y,Z), v(vx,vy,vz)</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="text-emerald-300 font-semibold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> יתרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>אפס סינגולריות:</strong> עובדת חלק גם במסלול מעגלי (<span class="ltr-inline">e=0</span>), משווני (<span class="ltr-inline">i=0°</span>) או קוטבי (<span class="ltr-inline">i=90°</span>).</li>
+                    <li><strong>אידיאלית לאינטגרציה נומרית:</strong> משוואת שני הגופים <span class="ltr-inline">r̈ = -μr/r³</span> והפרעות (גרר, J2) פשוטות וישירות לחישוב.</li>
+                    <li><strong>אוניברסלית:</strong> מאפשרת השוואה ומפגש (Rendezvous) בין מספר לוויינים באותה מערכת אינרציאלית.</li>
+                  </ul>
+                  <div class="text-rose-300 font-semibold flex items-center gap-1 pt-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> חסרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>אין אינטואיציה גיאומטרית:</strong> ממבט ב-6 המספרים קשה להבין אם המסלול מעגלי, אליפטי או משופע.</li>
+                    <li><strong>כל 6 הרכיבים משתנים כל רגע:</strong> אין פרמטרים קבועים בזמן.</li>
+                  </ul>
+                </div>
+              </div>
+              <button data-stress="gef-flux" class="stress-btn w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                נסה: ראה איך כל 6 רכיבי GEF משתנים בזמן אמת
+              </button>
+            </div>
+
+            <!-- RA-Dec Card -->
+            <div class="rounded-xl border border-teal-500/30 bg-[#0d1629] p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-teal-400"></span>
+                    <h3 class="text-sm font-bold text-teal-300">2. עלייה ישרה ונטייה (RA-Dec)</h3>
+                  </div>
+                  <span class="text-[10px] font-mono-ltr px-2 py-0.5 rounded bg-teal-500/15 text-teal-300 border border-teal-500/30">α, δ (+ r)</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="text-emerald-300 font-semibold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> יתרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>שפת התצפית האסטרונומית:</strong> תואמת ישירות לטלסקופים, עוקבי כוכבים (Star Trackers) ומכ״מים.</li>
+                    <li><strong>נטייה δ ללא עמימות רביע:</strong> תמיד בתחום <span class="ltr-inline">-90° ≤ δ ≤ 90°</span>.</li>
+                  </ul>
+                  <div class="text-rose-300 font-semibold flex items-center gap-1 pt-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> חסרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>חסר מרחק (שקף 10):</strong> הזוויות <span class="ltr-inline">(α, δ)</span> נותנות רק וקטור כיוון <span class="ltr-inline">r̂</span> ולא את המיקום <span class="ltr-inline">r</span>.</li>
+                    <li><strong>סינגולריות בקטבים (Gimbal Lock):</strong> כש-<span class="ltr-inline">δ = ±90°</span>, מתקיים <span class="ltr-inline">cos δ = 0</span> ו-<span class="ltr-inline">α</span> קופצת ב-<span class="ltr-inline">180°</span>!</li>
+                    <li><strong>עמימות רביע ב-α:</strong> מחייבת בדיקת סימן של <span class="ltr-inline">m = Y/r</span>.</li>
+                  </ul>
+                </div>
+              </div>
+              <button data-stress="radec-pole" class="stress-btn w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/30 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                נסה: בדוק סינגולריות קוטב (i=90°, δ→90°)
+              </button>
+            </div>
+
+            <!-- COE Card -->
+            <div class="rounded-xl border border-emerald-500/30 bg-[#0d1629] p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                    <h3 class="text-sm font-bold text-emerald-300">3. אלמנטים מסלוליים קלאסיים (COE)</h3>
+                  </div>
+                  <span class="text-[10px] font-mono-ltr px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">a/h, e, i, Ω, ω, θ</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="text-emerald-300 font-semibold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> יתרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>אינטואיציה פיזיקלית מקסימלית:</strong> מיד רואים גודל (<span class="ltr-inline">a</span>), צורה (<span class="ltr-inline">e</span>), שיפוע (<span class="ltr-inline">i</span>) וכיוון תלת-ממדי.</li>
+                    <li><strong>5 מתוך 6 קבועים בזמן!</strong> בבעיית שני גופים, רק האנומליה האמיתית <span class="ltr-inline">θ</span> משתנה.</li>
+                    <li><strong>נוח לתכנון משימה:</strong> תמרונים כמו שינוי שיפוע או העלאת אפוגיאה מתוארים ישירות.</li>
+                  </ul>
+                  <div class="text-rose-300 font-semibold flex items-center gap-1 pt-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> חסרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>סינגולריות במסלול מעגלי (<span class="ltr-inline">e=0</span>):</strong> אין פריגיאה <span class="ltr-inline">(e=0)</span> ← <span class="ltr-inline">ω</span> ו-<span class="ltr-inline">θ</span> לא מוגדרים!</li>
+                    <li><strong>סינגולריות במסלול משווני (<span class="ltr-inline">i=0°,180°</span>):</strong> אין קו צמתים <span class="ltr-inline">(N=0)</span> ← <span class="ltr-inline">Ω</span> ו-<span class="ltr-inline">ω</span> לא מוגדרים!</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="grid grid-cols-2 gap-2">
+                <button data-stress="coe-circ" class="stress-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                  בדוק e = 0 (מעגלי)
+                </button>
+                <button data-stress="coe-eq" class="stress-btn py-1.5 px-2 rounded-lg text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+                  בדוק i = 0° (משווני)
+                </button>
+              </div>
+            </div>
+
+            <!-- Perifocal Card -->
+            <div class="rounded-xl border border-amber-500/30 bg-[#0d1629] p-3.5 flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                    <h3 class="text-sm font-bold text-amber-300">4. מערכת פריפוקאלית (PQW)</h3>
+                  </div>
+                  <span class="text-[10px] font-mono-ltr px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">p̂, q̂, ŵ (rw ≡ 0)</span>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="text-emerald-300 font-semibold flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> יתרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>מפחיתה תלת-ממד לדו-ממד:</strong> התנועה כולה במישור <span class="ltr-inline">p̂-q̂</span> (<span class="ltr-inline">rw = 0, vw = 0</span> תמיד!).</li>
+                    <li><strong>גשר ההמרה המרכזי (שקף 3):</strong> הופכת המרה מ-COE ל-GEF לסיבוב מטריציוני נקי באמצעות זוויות אוילר <span class="ltr-inline">(Ω, i, ω)</span>.</li>
+                  </ul>
+                  <div class="text-rose-300 font-semibold flex items-center gap-1 pt-1.5"><i data-lucide="x-circle" class="w-3.5 h-3.5"></i> חסרונות:</div>
+                  <ul class="list-disc list-inside text-slate-300 space-y-1 pr-1">
+                    <li><strong>ייחודית לכל מסלול:</strong> לכל לוויין מערכת PQW אחרת, לכן אי אפשר לחשב מפגש ישירות בה.</li>
+                    <li><strong>תלויה בפריגיאה:</strong> כש-<span class="ltr-inline">e = 0</span>, ציר <span class="ltr-inline">p̂</span> (בכיוון <span class="ltr-inline">e</span>) אינו מוגדר יחידנית.</li>
+                  </ul>
+                </div>
+              </div>
+              <button data-stress="pqw-2d" class="stress-btn w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                נסה: הצמד מצלמה ל-ŵ וראה את המישור הדו-ממדי
+              </button>
+            </div>
+          </div>
+
+          <!-- Compact Comparison Matrix Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-800">
+            <table class="w-full text-xs text-right border-collapse">
+              <thead>
+                <tr class="bg-slate-900/90 text-slate-300 border-b border-slate-800">
+                  <th class="py-2.5 px-3 font-semibold">קריטריון השוואה</th>
+                  <th class="py-2.5 px-3 font-semibold text-sky-300">GEF (קרטזי)</th>
+                  <th class="py-2.5 px-3 font-semibold text-teal-300">RA-Dec (ספרי)</th>
+                  <th class="py-2.5 px-3 font-semibold text-emerald-300">COE (אלמנטים)</th>
+                  <th class="py-2.5 px-3 font-semibold text-amber-300">PQW (פריפוקאלי)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80 bg-[#0a1120]">
+                <tr>
+                  <td class="py-2 px-3 font-medium text-slate-300">אינטואיציה של צורת המסלול</td>
+                  <td class="py-2 px-3 text-rose-300">נמוכה מאוד</td>
+                  <td class="py-2 px-3 text-amber-300">כיוונית בלבד</td>
+                  <td class="py-2 px-3 text-emerald-300 font-semibold">גבוהה ביותר</td>
+                  <td class="py-2 px-3 text-emerald-300">גבוהה (דו-ממד)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-medium text-slate-300">פרמטרים קבועים בזמן (2 גופים)</td>
+                  <td class="py-2 px-3 text-rose-300">0 מתוך 6</td>
+                  <td class="py-2 px-3 text-rose-300">0 מתוך 3</td>
+                  <td class="py-2 px-3 text-emerald-300 font-semibold">5 מתוך 6</td>
+                  <td class="py-2 px-3 text-amber-300">הציר ŵ קבוע (rw=0)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-medium text-slate-300">סינגולריות גיאומטרית</td>
+                  <td class="py-2 px-3 text-emerald-300 font-semibold">אין כלל</td>
+                  <td class="py-2 px-3 text-rose-300">בקטבים (δ=±90°)</td>
+                  <td class="py-2 px-3 text-rose-300">e=0 או i=0°/180°</td>
+                  <td class="py-2 px-3 text-amber-300">e=0 (אין פריגיאה)</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-medium text-slate-300">אינטגרציה נומרית והפרעות</td>
+                  <td class="py-2 px-3 text-emerald-300 font-semibold">מצוינת וישירה</td>
+                  <td class="py-2 px-3 text-rose-300">מסורבלת</td>
+                  <td class="py-2 px-3 text-amber-300">דורשת משוואות גאוס</td>
+                  <td class="py-2 px-3 text-amber-300">מוגבלת למסלול אחד</td>
+                </tr>
+                <tr>
+                  <td class="py-2 px-3 font-medium text-slate-300">שימוש עיקרי בהנדסת חלל</td>
+                  <td class="py-2 px-3 text-slate-300">סימולציות ומחשבי טיסה</td>
+                  <td class="py-2 px-3 text-slate-300">תצפית, מכ״ם וטלסקופים</td>
+                  <td class="py-2 px-3 text-slate-300">תכנון משימה ו-TLE</td>
+                  <td class="py-2 px-3 text-slate-300">המרות וניתוח מישורי</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- TAB 2: Live Multi-Frame Readout -->
+        <div id="tab-live" class="tab-panel hidden p-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+
+            <!-- Live GEF -->
+            <div class="rounded-xl border border-sky-500/30 bg-[#0d1629] p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-sky-300">וקטור מצב ב-GEF (משתנה ברציפות)</span>
+                <span class="text-[10px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-300">6/6 משתנים</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">מיקום r [km]</div>
+                  <div class="font-mono-ltr space-y-0.5 text-sky-200">
+                    <div>X = <span id="val-rx">0</span></div>
+                    <div>Y = <span id="val-ry">0</span></div>
+                    <div>Z = <span id="val-rz">0</span></div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">מהירות v [km/s]</div>
+                  <div class="font-mono-ltr space-y-0.5 text-sky-200">
+                    <div>vx = <span id="val-vx">0</span></div>
+                    <div>vy = <span id="val-vy">0</span></div>
+                    <div>vz = <span id="val-vz">0</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 bg-slate-900/50 rounded-lg px-2.5 py-1.5">
+                <span>מרחק <span class="ltr-inline font-mono-ltr text-slate-200" id="val-rmag">0</span> km</span>
+                <span>מהירות <span class="ltr-inline font-mono-ltr text-slate-200" id="val-vmag">0</span> km/s</span>
+              </div>
+            </div>
+
+            <!-- Live RA-Dec -->
+            <div class="rounded-xl border border-teal-500/30 bg-[#0d1629] p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-teal-300">מערכת ספרית (RA-Dec)</span>
+                <span id="badge-radec-status" class="text-[10px] px-2 py-0.5 rounded bg-teal-500/15 text-teal-300">תקין</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">זוויות שמימיות</div>
+                  <div class="font-mono-ltr space-y-0.5 text-teal-200">
+                    <div>α (RA) = <span id="val-alpha">0</span></div>
+                    <div>δ (Dec) = <span id="val-delta">0</span></div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">קוסינוסי כיוון (r̂)</div>
+                  <div class="font-mono-ltr space-y-0.5 text-teal-200">
+                    <div>l = <span id="val-l">0</span></div>
+                    <div>m = <span id="val-m">0</span></div>
+                    <div>n = <span id="val-n">0</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 text-[11px] text-slate-400 bg-slate-900/50 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+                <span>בדיקת רביע (שקף 11):</span>
+                <span id="val-quad-m" class="font-mono-ltr text-teal-300">m > 0 ⇒ 0°–180°</span>
+              </div>
+            </div>
+
+            <!-- Live COE -->
+            <div class="rounded-xl border border-emerald-500/30 bg-[#0d1629] p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-emerald-300">אלמנטים מסלוליים (COE)</span>
+                <span id="badge-coe-status" class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">5/6 קבועים</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2 text-xs">
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20">
+                  <div class="text-[10px] text-slate-400">a [km] · קבוע</div>
+                  <div class="font-mono-ltr text-emerald-200 font-semibold" id="val-coe-a">0</div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20">
+                  <div class="text-[10px] text-slate-400">e · קבוע</div>
+                  <div class="font-mono-ltr text-emerald-200 font-semibold" id="val-coe-e">0</div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20">
+                  <div class="text-[10px] text-slate-400">i [°] · קבוע</div>
+                  <div class="font-mono-ltr text-emerald-200 font-semibold" id="val-coe-i">0</div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20" id="box-coe-raan">
+                  <div class="text-[10px] text-slate-400">Ω [°] · קבוע</div>
+                  <div class="font-mono-ltr text-emerald-200 font-semibold" id="val-coe-raan">0</div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20" id="box-coe-argp">
+                  <div class="text-[10px] text-slate-400">ω [°] · קבוע</div>
+                  <div class="font-mono-ltr text-emerald-200 font-semibold" id="val-coe-argp">0</div>
+                </div>
+                <div class="bg-sky-950/60 rounded-lg p-2 border border-sky-500/40" id="box-coe-nu">
+                  <div class="text-[10px] text-sky-300">θ [°] · משתנה</div>
+                  <div class="font-mono-ltr text-sky-200 font-semibold" id="val-coe-nu">0</div>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 bg-slate-900/50 rounded-lg px-2.5 py-1.5">
+                <span>תנע <span class="ltr-inline font-mono-ltr text-slate-200" id="val-hmag">0</span> km²/s</span>
+                <span>זמן מחזור <span class="ltr-inline font-mono-ltr text-slate-200" id="val-period">0</span> min</span>
+              </div>
+            </div>
+
+            <!-- Live PQW -->
+            <div class="rounded-xl border border-amber-500/30 bg-[#0d1629] p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-bold text-amber-300">מערכת פריפוקאלית (PQW)</span>
+                <span id="badge-pqw-status" class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300">דו-ממד (w ≡ 0)</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">מיקום במישור [km]</div>
+                  <div class="font-mono-ltr space-y-0.5 text-amber-200">
+                    <div>rp = <span id="val-rp">0</span></div>
+                    <div>rq = <span id="val-rq">0</span></div>
+                    <div class="text-emerald-400 font-semibold">rw = 0.00</div>
+                  </div>
+                </div>
+                <div class="bg-slate-900/80 rounded-lg p-2 border border-slate-800">
+                  <div class="text-[10px] text-slate-400 mb-1">מהירות במישור [km/s]</div>
+                  <div class="font-mono-ltr space-y-0.5 text-amber-200">
+                    <div>vp = <span id="val-vp">0</span></div>
+                    <div>vq = <span id="val-vq">0</span></div>
+                    <div class="text-emerald-400 font-semibold">vw = 0.00</div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-2 flex items-center justify-between text-[11px] text-slate-400 bg-slate-900/50 rounded-lg px-2.5 py-1.5">
+                <span>מהירות רדיאלית <span class="ltr-inline font-mono-ltr text-slate-200" id="val-vr">0</span> km/s</span>
+                <span id="val-vr-dir" class="text-amber-300">מתרחק מהפריגיאה</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Step-by-Step Conversion Algorithms -->
+        <div id="tab-algo" class="tab-panel hidden p-4 space-y-3">
+          <p class="text-xs text-slate-300">
+            חישוב חי של <strong>אלגוריתם המרת וקטור מצב GEF לאלמנטים מסלוליים (שקפים 16–20)</strong>. שים לב כיצד אי-היחידות של <span class="ltr-inline">arccos</span> נפתרת באמצעות בדיקת הסימנים של <span class="ltr-inline">Ny, ez, vr</span>:
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-[11px] text-slate-400">1–3. גודל r, מהירות v ומהירות רדיאלית vr</div>
+              <div class="font-mono-ltr text-slate-200 mt-1" id="algo-step1"></div>
+            </div>
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-[11px] text-purple-300">4–6. תנע זוויתי h = r × v ושיפוע i = acos(hz/h)</div>
+              <div class="font-mono-ltr text-slate-200 mt-1" id="algo-step2"></div>
+            </div>
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-[11px] text-emerald-300">7–9. קו הצמתים N = K̂ × h ו-RAAN (Ω)</div>
+              <div class="font-mono-ltr text-slate-200 mt-1" id="algo-step3"></div>
+            </div>
+            <div class="rounded-lg bg-slate-900/80 border border-slate-800 p-2.5">
+              <div class="text-[11px] text-rose-300">10–11. וקטור אקסצנטריות e, ארגומנט ω ואנומליה θ</div>
+              <div class="font-mono-ltr text-slate-200 mt-1" id="algo-step4"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Controls, Presets, Additional Perspective Sliders -->
+    <aside class="lg:col-span-5 xl:col-span-4 flex flex-col gap-4">
+
+      <!-- Orbit Presets -->
+      <section class="rounded-2xl border border-slate-800 bg-[#0b1222]/90 p-3.5 shadow-xl">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-sky-400"></i>
+            תרחישים מוכנים (לחקירת מקרי קצה)
+          </h2>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 gap-1.5">
+          <button data-preset="general" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-sky-500/40 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 transition">
+            <div class="font-semibold">מסלול כללי מוטה</div>
+            <div class="text-[10px] text-slate-400">כל הזוויות ברורות</div>
+          </button>
+          <button data-preset="circular" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-rose-500/50 transition">
+            <div class="font-semibold">מעגלי (e = 0)</div>
+            <div class="text-[10px] text-rose-300/90">סינגולריות ω ו-p̂</div>
+          </button>
+          <button data-preset="geo" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-rose-500/50 transition">
+            <div class="font-semibold">משווני GEO (i=0°, e=0)</div>
+            <div class="text-[10px] text-rose-300/90">סינגולריות כפולה!</div>
+          </button>
+          <button data-preset="polar" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-teal-500/50 transition">
+            <div class="font-semibold">קוטבי (i = 90°)</div>
+            <div class="text-[10px] text-teal-300/90">קפיצת α בקוטב</div>
+          </button>
+          <button data-preset="retrograde" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-purple-500/50 transition">
+            <div class="font-semibold">רטרוגרדי (i = 135°)</div>
+            <div class="text-[10px] text-purple-300/90">תנועה הפוכה, h דרומה</div>
+          </button>
+          <button data-preset="molniya" class="preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-amber-500/50 transition">
+            <div class="font-semibold">מולנייה (e = 0.72)</div>
+            <div class="text-[10px] text-amber-300/90">שינוי מהירות קיצוני</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Orbital Elements Sliders -->
+      <section class="rounded-2xl border border-slate-800 bg-[#0b1222]/90 p-3.5 shadow-xl space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-slate-200 flex items-center gap-1.5">
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-emerald-400"></i>
+            פרמטרים מסלוליים (6 אלמנטים קלאסיים)
+          </h2>
+          <span class="text-[10px] text-slate-400">גרור לשינוי בזמן אמת</span>
+        </div>
+
+        <!-- a: Semimajor axis -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-a" class="text-slate-300 font-medium">חצי ציר ראשי (<span class="ltr-inline text-emerald-300">a</span>)</label>
+            <span class="font-mono-ltr text-sky-300 font-semibold"><span id="out-a">20000</span> km</span>
+          </div>
+          <input type="range" id="slider-a" min="8500" max="42164" step="100" value="20000" />
+        </div>
+
+        <!-- e: Eccentricity -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-e" class="text-slate-300 font-medium">אקסצנטריות (<span class="ltr-inline text-rose-400">e</span>)</label>
+            <span class="font-mono-ltr text-rose-300 font-semibold" id="out-e">0.45</span>
+          </div>
+          <input type="range" id="slider-e" min="0" max="0.74" step="0.01" value="0.45" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>0 (מעגלי — סינגולריות)</span>
+            <span>0.74 (אליפטי מאוד)</span>
+          </div>
+        </div>
+
+        <!-- i: Inclination -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-i" class="text-slate-300 font-medium">שיפוע המסלול (<span class="ltr-inline text-purple-300">i</span>)</label>
+            <span class="font-mono-ltr text-purple-300 font-semibold"><span id="out-i">50</span>°</span>
+          </div>
+          <input type="range" id="slider-i" min="0" max="180" step="1" value="50" />
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>0° משווני</span>
+            <span>90° קוטבי</span>
+            <span>180° רטרוגרדי</span>
+          </div>
+        </div>
+
+        <!-- RAAN (Omega) -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-raan" class="text-slate-300 font-medium">עלייה ישרה של הצומת העולה (<span class="ltr-inline text-emerald-300">Ω</span>)</label>
+            <span class="font-mono-ltr text-emerald-300 font-semibold"><span id="out-raan">40</span>°</span>
+          </div>
+          <input type="range" id="slider-raan" min="0" max="360" step="1" value="40" />
+        </div>
+
+        <!-- Arg of Perigee (omega) -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-argp" class="text-slate-300 font-medium">ארגומנט הפריגיאה (<span class="ltr-inline text-amber-300">ω</span>)</label>
+            <span class="font-mono-ltr text-amber-300 font-semibold"><span id="out-argp">55</span>°</span>
+          </div>
+          <input type="range" id="slider-argp" min="0" max="360" step="1" value="55" />
+        </div>
+
+        <!-- True Anomaly (theta) -->
+        <div class="space-y-1 pt-1 border-t border-slate-800/80">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-nu" class="text-slate-200 font-semibold">אנומליה אמיתית (<span class="ltr-inline text-sky-300">θ</span>) — מיקום הלוויין</label>
+            <span class="font-mono-ltr text-sky-300 font-semibold"><span id="out-nu">45</span>°</span>
+          </div>
+          <input type="range" id="slider-nu" min="0" max="360" step="0.5" value="45" />
+        </div>
+      </section>
+
+      <!-- Additional Perspective Parameters -->
+      <section class="rounded-2xl border border-indigo-500/30 bg-[#0b1222]/90 p-3.5 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-bold text-indigo-300 flex items-center gap-1.5">
+            <i data-lucide="compass" class="w-4 h-4 text-indigo-400"></i>
+            פרמטרים נוספים לנקודת מבט עמוקה יותר
+          </h2>
+        </div>
+
+        <!-- Obliquity of Ecliptic -->
+        <div class="space-y-1">
+          <div class="flex justify-between items-center text-xs">
+            <label for="slider-obliquity" class="text-slate-300 font-medium">נטיית המלקה (<span class="ltr-inline text-indigo-300">ε</span> — כדה״א: 23.4°)</label>
+            <span class="font-mono-ltr text-indigo-300 font-semibold"><span id="out-obliquity">23.4</span>°</span>
+          </div>
+          <input type="range" id="slider-obliquity" min="0" max="45" step="0.2" value="23.4" />
+          <p class="text-[11px] text-slate-400 leading-snug" id="obliquity-note">
+            חיתוך מישור המלקה עם קו המשווה מגדיר את קו נקודת השוויון האביבית (<span class="ltr-inline">γ / Î</span>). נסה להוריד ל-0° כדי לראות מדוע ללא נטייה אין נקודת ייחוס ייחודית!
+          </p>
+        </div>
+
+        <!-- Earth Rotation visual toggle -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs">
+          <div>
+            <div class="font-medium text-slate-200">הצג סיבוב כדור הארץ (ECEF מול GEF)</div>
+            <div class="text-[10px] text-slate-400">ממחיש ש-GEF אינה מסתובבת עם כדה״א (שקף 7)</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer shrink-0">
+            <input type="checkbox" id="toggle-earth-spin" checked class="sr-only peer" />
+            <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:-translate-x-full after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-sky-500"></div>
+          </label>
+        </div>
+
+        <!-- Live Insight Box -->
+        <div class="rounded-xl bg-indigo-950/40 border border-indigo-500/25 p-2.5 text-[11px] text-indigo-100/90 leading-relaxed" id="dynamic-insight">
+          <strong>טיפ לימודי:</strong> הפעל את הסימולציה ועבור ללשונית "השוואת נתונים בזמן אמת" — תראה ש-6 המספרים של GEF משתנים ללא הרף, בעוד 5 מתוך 6 האלמנטים של COE נשארים קפואים לחלוטין!
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // CONSTANTS & STATE
+      // ==========================================
+      const MU = 398600.4418; // km^3 / s^2
+      const R_EARTH = 6378.137; // km
+      const SCALE = 1 / 4000; // 4000 km = 1 Three.js unit
+      const DEG2RAD = Math.PI / 180;
+      const RAD2DEG = 180 / Math.PI;
+
+      const state = {
+        a: 20000,       // km
+        e: 0.45,        // dimensionless
+        i: 50,          // deg
+        raan: 40,       // deg (Omega)
+        argp: 55,       // deg (omega)
+        nu: 45,         // deg (theta)
+        obliquity: 23.4,// deg (epsilon)
+        playing: true,
+        speed: 1,
+        earthSpin: true,
+        layers: {
+          gef: true,
+          pqw: true,
+          radec: true,
+          ecliptic: true,
+          vectors: true
+        }
+      };
+
+      // ==========================================
+      // ORBITAL MECHANICS MATH (Right-Handed GEF)
+      // ==========================================
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      // Right-handed permutation: GEF (X=Vernal, Y=East, Z=North) -> Three.js (x=Y, y=Z, z=X)
+      function gefToThree(vec) {
+        return new THREE.Vector3(vec.y, vec.z, vec.x);
+      }
+
+      function computeOrbitalState() {
+        const a = state.a;
+        const e = state.e;
+        const iRad = state.i * DEG2RAD;
+        const omRad = state.raan * DEG2RAD;
+        const wRad = state.argp * DEG2RAD;
+        const nuRad = state.nu * DEG2RAD;
+
+        const p = a * (1 - e * e);
+        const hMag = Math.sqrt(MU * p);
+        const rMag = p / (1 + e * Math.cos(nuRad));
+
+        // Perifocal (PQW) coordinates
+        const rp = rMag * Math.cos(nuRad);
+        const rq = rMag * Math.sin(nuRad);
+        const rw = 0;
+
+        const vp = -(MU / hMag) * Math.sin(nuRad);
+        const vq = (MU / hMag) * (e + Math.cos(nuRad));
+        const vw = 0;
+
+        // Basis vectors of PQW expressed in GEF
+        const cosO = Math.cos(omRad), sinO = Math.sin(omRad);
+        const cosI = Math.cos(iRad), sinI = Math.sin(iRad);
+        const cosW = Math.cos(wRad), sinW = Math.sin(wRad);
+
+        const pHat = {
+          x: cosO * cosW - sinO * sinW * cosI,
+          y: sinO * cosW + cosO * sinW * cosI,
+          z: sinW * sinI
+        };
+        const qHat = {
+          x: -cosO * sinW - sinO * cosW * cosI,
+          y: -sinO * sinW + cosO * cosW * cosI,
+          z: cosW * sinI
+        };
+        const wHat = {
+          x: sinO * sinI,
+          y: -cosO * sinI,
+          z: cosI
+        };
+
+        // GEF State Vector
+        const rGEF = {
+          x: rp * pHat.x + rq * qHat.x,
+          y: rp * pHat.y + rq * qHat.y,
+          z: rp * pHat.z + rq * qHat.z
+        };
+        const vGEF = {
+          x: vp * pHat.x + vq * qHat.x,
+          y: vp * pHat.y + vq * qHat.y,
+          z: vp * pHat.z + vq * qHat.z
+        };
+
+        const vMag = Math.sqrt(vGEF.x * vGEF.x + vGEF.y * vGEF.y + vGEF.z * vGEF.z);
+        const vr = (rGEF.x * vGEF.x + rGEF.y * vGEF.y + rGEF.z * vGEF.z) / rMag;
+
+        // Angular momentum vector h = r x v
+        const hVec = {
+          x: rGEF.y * vGEF.z - rGEF.z * vGEF.y,
+          y: rGEF.z * vGEF.x - rGEF.x * vGEF.z,
+          z: rGEF.x * vGEF.y - rGEF.y * vGEF.x
+        };
+
+        // Node line vector N = K x h = (-hy, hx, 0)
+        const NVec = {
+          x: -hVec.y,
+          y: hVec.x,
+          z: 0
+        };
+        const NMag = Math.sqrt(NVec.x * NVec.x + NVec.y * NVec.y);
+
+        // Eccentricity vector e = (1/mu)[(v^2 - mu/r)r - r*vr*v]
+        const factor = vMag * vMag - MU / rMag;
+        const eVec = {
+          x: (factor * rGEF.x - rMag * vr * vGEF.x) / MU,
+          y: (factor * rGEF.y - rMag * vr * vGEF.y) / MU,
+          z: (factor * rGEF.z - rMag * vr * vGEF.z) / MU
+        };
+        const eMag = Math.sqrt(eVec.x * eVec.x + eVec.y * eVec.y + eVec.z * eVec.z);
+
+        // RA-Dec (Algorithm 4.1)
+        const l = rGEF.x / rMag;
+        const m = rGEF.y / rMag;
+        const n = rGEF.z / rMag;
+        const deltaRad = Math.asin(clamp(n, -1, 1));
+        const deltaDeg = deltaRad * RAD2DEG;
+        const cosDelta = Math.cos(deltaRad);
+        const isPoleSingular = Math.abs(cosDelta) < 0.035; // within ~2 deg of pole
+
+        let alphaDeg = 0;
+        if (!isPoleSingular) {
+          const acosVal = Math.acos(clamp(l / cosDelta, -1, 1)) * RAD2DEG;
+          alphaDeg = m >= 0 ? acosVal : 360 - acosVal;
+        }
+
+        // Recovered COE from GEF (Slides 16-20) for algorithm verification
+        const iCalc = Math.acos(clamp(hVec.z / hMag, -1, 1)) * RAD2DEG;
+        const isEquatorial = NMag < 1e-2 || state.i < 1.5 || state.i > 178.5;
+        const isCircular = eMag < 0.015 || state.e < 0.015;
+
+        let raanCalc = null;
+        if (!isEquatorial) {
+          const val = Math.acos(clamp(NVec.x / NMag, -1, 1)) * RAD2DEG;
+          raanCalc = NVec.y >= 0 ? val : 360 - val;
+        }
+
+        let argpCalc = null;
+        if (!isEquatorial && !isCircular) {
+          const dotNe = NVec.x * eVec.x + NVec.y * eVec.y + NVec.z * eVec.z;
+          const val = Math.acos(clamp(dotNe / (NMag * eMag), -1, 1)) * RAD2DEG;
+          argpCalc = eVec.z >= 0 ? val : 360 - val;
+        }
+
+        let nuCalc = null;
+        if (!isCircular) {
+          const dotEr = eVec.x * rGEF.x + eVec.y * rGEF.y + eVec.z * rGEF.z;
+          const val = Math.acos(clamp(dotEr / (eMag * rMag), -1, 1)) * RAD2DEG;
+          nuCalc = vr >= 0 ? val : 360 - val;
+        }
+
+        const periodMin = (2 * Math.PI * Math.sqrt(Math.pow(a, 3) / MU)) / 60;
+
+        return {
+          a, e, p, hMag, rMag, vMag, vr, periodMin,
+          rp, rq, rw, vp, vq, vw,
+          pHat, qHat, wHat,
+          rGEF, vGEF, hVec, NVec, NMag, eVec, eMag,
+          l, m, n, alphaDeg, deltaDeg,
+          isPoleSingular, isEquatorial, isCircular,
+          iCalc, raanCalc, argpCalc, nuCalc
+        };
+      }
+
+      // ==========================================
+      // THREE.JS SCENE SETUP
+      // ==========================================
+      const container = document.getElementById('viewport-container');
+      const labelsLayer = document.getElementById('labels-layer');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(44, container.clientWidth / container.clientHeight, 0.05, 300);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.insertBefore(renderer.domElement, labelsLayer);
+
+      // Lighting
+      scene.add(new THREE.AmbientLight(0xdbeafe, 0.72));
+      const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
+      dirLight.position.set(14, 10, 16);
+      scene.add(dirLight);
+      const backLight = new THREE.DirectionalLight(0x38bdf8, 0.35);
+      backLight.position.set(-12, -6, -12);
+      scene.add(backLight);
+
+      // Subtle Starfield
+      (function createStars() {
+        const starGeo = new THREE.BufferGeometry();
+        const count = 450;
+        const pos = new Float32Array(count * 3);
+        for (let idx = 0; idx < count; idx++) {
+          const r = 45 + Math.random() * 45;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          pos[idx * 3] = r * Math.sin(ph) * Math.cos(th);
+          pos[idx * 3 + 1] = r * Math.cos(ph);
+          pos[idx * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        }
+        starGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        const starMat = new THREE.PointsMaterial({ color: 0x94a3b8, size: 0.22, transparent: true, opacity: 0.65 });
+        scene.add(new THREE.Points(starGeo, starMat));
+      })();
+
+      // Procedural Earth Texture (No external URLs needed, sandbox safe!)
+      function createEarthTexture() {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 256;
+        const ctx = c.getContext('2d');
+
+        // Ocean gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, 256);
+        grad.addColorStop(0, '#1e3a5f');
+        grad.addColorStop(0.5, '#0c4a6e');
+        grad.addColorStop(1, '#1e3a5f');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 512, 256);
+
+        // Stylized latitude/longitude grid so Earth rotation is clearly visible!
+        ctx.strokeStyle = 'rgba(125, 211, 252, 0.22)';
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= 512; x += 32) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 256); ctx.stroke();
+        }
+        for (let y = 0; y <= 256; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+        }
+
+        // Stylized landmasses
+        ctx.fillStyle = '#15803d';
+        const blobs = [
+          [110, 85, 45, 28], [140, 145, 26, 42], // Americas
+          [265, 78, 42, 24], [275, 132, 34, 38], // Europe/Africa
+          [345, 84, 58, 32], [405, 168, 28, 18]  // Asia/Australia
+        ];
+        blobs.forEach(([bx, by, rx, ry]) => {
+          ctx.beginPath();
+          ctx.ellipse(bx, by, rx, ry, 0.15, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // Equator highlight
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(512, 128); ctx.stroke();
+
+        // Polar ice caps
+        ctx.fillStyle = 'rgba(226, 232, 240, 0.75)';
+        ctx.fillRect(0, 0, 512, 12);
+        ctx.fillRect(0, 244, 512, 12);
+
+        return new THREE.CanvasTexture(c);
+      }
+
+      const earthRadiusScene = R_EARTH * SCALE; // ~1.594
+      const earthMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(earthRadiusScene, 40, 32),
+        new THREE.MeshPhongMaterial({
+          map: createEarthTexture(),
+          shininess: 18,
+          specular: new THREE.Color(0x38bdf8)
+        })
+      );
+      scene.add(earthMesh);
+
+      // Helper to create an arrow
+      function makeArrow(color, headLen = 0.32, headWidth = 0.18) {
+        return new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(0, 0, 0), 1, color, headLen, headWidth);
+      }
+
+      function updateArrow(arrow, dirGEF, length, originGEF = { x: 0, y: 0, z: 0 }) {
+        const d = gefToThree(dirGEF);
+        const mag = d.length();
+        if (mag < 1e-6 || length < 1e-4) {
+          arrow.visible = false;
+          return;
+        }
+        arrow.visible = true;
+        arrow.position.copy(gefToThree(originGEF));
+        arrow.setDirection(d.normalize());
+        arrow.setLength(length, Math.min(0.38, length * 0.22), Math.min(0.2, length * 0.12));
+      }
+
+      // ==========================================
+      // SCENE GROUPS FOR EACH COORDINATE SYSTEM
+      // ==========================================
+
+      // 1. GEF Group (Equatorial plane + I, J, K axes)
+      const gefGroup = new THREE.Group();
+      scene.add(gefGroup);
+
+      const eqPlaneGeo = new THREE.CircleGeometry(6.8, 64);
+      eqPlaneGeo.rotateX(-Math.PI / 2);
+      const eqPlane = new THREE.Mesh(
+        eqPlaneGeo,
+        new THREE.MeshBasicMaterial({ color: 0x0284c7, transparent: true, opacity: 0.10, side: THREE.DoubleSide, depthWrite: false })
+      );
+      gefGroup.add(eqPlane);
+
+      const eqRingPts = [];
+      for (let k = 0; k <= 96; k++) {
+        const ang = (k / 96) * Math.PI * 2;
+        eqRingPts.push(new THREE.Vector3(Math.cos(ang) * 6.8, 0, Math.sin(ang) * 6.8));
+      }
+      const eqRing = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(eqRingPts),
+        new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45 })
+      );
+      gefGroup.add(eqRing);
+
+      const arrowI = makeArrow(0x38bdf8);
+      const arrowJ = makeArrow(0x38bdf8);
+      const arrowK = makeArrow(0x38bdf8);
+      updateArrow(arrowI, { x: 1, y: 0, z: 0 }, 7.6);
+      updateArrow(arrowJ, { x: 0, y: 1, z: 0 }, 7.6);
+      updateArrow(arrowK, { x: 0, y: 0, z: 1 }, 7.2);
+      gefGroup.add(arrowI, arrowJ, arrowK);
+
+      // 2. Ecliptic Plane Group
+      const eclipticGroup = new THREE.Group();
+      scene.add(eclipticGroup);
+      const eclGeo = new THREE.CircleGeometry(6.6, 64);
+      eclGeo.rotateX(-Math.PI / 2);
+      const eclMesh = new THREE.Mesh(
+        eclGeo,
+        new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.11, side: THREE.DoubleSide, depthWrite: false })
+      );
+      eclipticGroup.add(eclMesh);
+      const eclRingPts = [];
+      for (let k = 0; k <= 96; k++) {
+        const ang = (k / 96) * Math.PI * 2;
+        eclRingPts.push(new THREE.Vector3(Math.cos(ang) * 6.6, 0, Math.sin(ang) * 6.6));
+      }
+      const eclRing = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints(eclRingPts),
+        new THREE.LineBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.55 })
+      );
+      eclipticGroup.add(eclRing);
+
+      // 3. Perifocal (PQW) Group
+      const pqwGroup = new THREE.Group();
+      scene.add(pqwGroup);
+      const arrowP = makeArrow(0xf59e0b);
+      const arrowQ = makeArrow(0xf59e0b);
+      const arrowW = makeArrow(0xf59e0b);
+      pqwGroup.add(arrowP, arrowQ, arrowW);
+
+      // Semi-transparent orbital plane fill (updated dynamically)
+      const orbitPlaneMesh = new THREE.Mesh(
+        new THREE.BufferGeometry(),
+        new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.06, side: THREE.DoubleSide, depthWrite: false })
+      );
+      pqwGroup.add(orbitPlaneMesh);
+
+      // 4. Celestial Sphere & RA-Dec Group
+      const radecGroup = new THREE.Group();
+      scene.add(radecGroup);
+      const celestialRadius = 4.6;
+      const celSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(celestialRadius, 24, 18),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf, wireframe: true, transparent: true, opacity: 0.10 })
+      );
+      radecGroup.add(celSphere);
+
+      const raArcLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x2dd4bf, linewidth: 2 }));
+      const decArcLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x5eead4, linewidth: 2 }));
+      const rProjLine = new THREE.Line(new THREE.BufferGeometry(), new THREE.LineDashedMaterial({ color: 0x2dd4bf, dashSize: 0.18, gapSize: 0.12 }));
+      const celPointMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x2dd4bf })
+      );
+      radecGroup.add(raArcLine, decArcLine, rProjLine, celPointMesh);
+
+      // 5. Orbit Curve, Satellite & Vectors Group
+      const orbitLine = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.9 })
+      );
+      scene.add(orbitLine);
+
+      // Satellite mesh
+      const satGroup = new THREE.Group();
+      const satBody = new THREE.Mesh(
+        new THREE.SphereGeometry(0.19, 18, 18),
+        new THREE.MeshPhongMaterial({ color: 0xffffff, emissive: 0x38bdf8, emissiveIntensity: 0.65 })
+      );
+      satGroup.add(satBody);
+      // Solar panels
+      const panelGeo = new THREE.BoxGeometry(0.75, 0.04, 0.22);
+      const panelMat = new THREE.MeshPhongMaterial({ color: 0x0284c7, emissive: 0x0369a1, emissiveIntensity: 0.35 });
+      satGroup.add(new THREE.Mesh(panelGeo, panelMat));
+      scene.add(satGroup);
+
+      // Perigee & Ascending Node Markers
+      const perigeeMarker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+      );
+      const ascNodeMarker = new THREE.Mesh(
+        new THREE.SphereGeometry(0.13, 14, 14),
+        new THREE.MeshBasicMaterial({ color: 0x10b981 })
+      );
+      scene.add(perigeeMarker, ascNodeMarker);
+
+      // Vectors Group
+      const vectorsGroup = new THREE.Group();
+      scene.add(vectorsGroup);
+      const arrowR = makeArrow(0x38bdf8);
+      const arrowV = makeArrow(0xfb7185);
+      const arrowH = makeArrow(0xa855f7);
+      const arrowN = makeArrow(0x10b981);
+      const arrowE = makeArrow(0xf43f5e);
+      vectorsGroup.add(arrowR, arrowV, arrowH, arrowN, arrowE);
+
+      // ==========================================
+      // 3D PROJECTED HTML LABELS
+      // ==========================================
+      const labelConfigs = [
+        { id: 'lbl-I', text: 'Î (γ שוויון אביבי)', color: '#38bdf8' },
+        { id: 'lbl-J', text: 'Ĵ', color: '#38bdf8' },
+        { id: 'lbl-K', text: 'K̂ (צפון)', color: '#38bdf8' },
+        { id: 'lbl-p', text: 'p̂ (פריגיאה)', color: '#fbbf24' },
+        { id: 'lbl-q', text: 'q̂', color: '#fbbf24' },
+        { id: 'lbl-w', text: 'ŵ', color: '#fbbf24' },
+        { id: 'lbl-N', text: 'N (קו צמתים)', color: '#34d399' },
+        { id: 'lbl-h', text: 'h (תנע זוויתי)', color: '#c084fc' },
+        { id: 'lbl-e', text: 'e (אקסצנטריות)', color: '#fb7185' },
+        { id: 'lbl-v', text: 'v', color: '#fda4af' },
+        { id: 'lbl-sat', text: 'לוויין', color: '#ffffff' },
+        { id: 'lbl-ra', text: 'α (RA)', color: '#2dd4bf' },
+        { id: 'lbl-dec', text: 'δ (Dec)', color: '#5eead4' }
+      ];
+
+      const labelEls = {};
+      const labelPositions = {};
+      labelConfigs.forEach(cfg => {
+        const el = document.createElement('div');
+        el.className = 'label-3d';
+        el.style.color = cfg.color;
+        el.textContent = cfg.text;
+        labelsLayer.appendChild(el);
+        labelEls[cfg.id] = el;
+        labelPositions[cfg.id] = { pos: new THREE.Vector3(), visible: false };
+      });
+
+      function setLabel3D(id, vec3, visible) {
+        labelPositions[id].pos.copy(vec3);
+        labelPositions[id].visible = visible;
+      }
+
+      function projectLabels() {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        labelConfigs.forEach(cfg => {
+          const item = labelPositions[cfg.id];
+          const el = labelEls[cfg.id];
+          if (!item.visible) {
+            el.style.opacity = '0';
+            return;
+          }
+          const proj = item.pos.clone().project(camera);
+          if (proj.z > 1) {
+            el.style.opacity = '0';
+            return;
+          }
+          const x = (proj.x * 0.5 + 0.5) * w;
+          const y = (-proj.y * 0.5 + 0.5) * h;
+          if (x < -40 || x > w + 40 || y < -20 || y > h + 20) {
+            el.style.opacity = '0';
+            return;
+          }
+          el.style.opacity = '1';
+          el.style.left = x + 'px';
+          el.style.top = y + 'px';
+        });
+      }
+
+      // ==========================================
+      // CUSTOM SMOOTH ORBIT CAMERA CONTROLS
+      // ==========================================
+      const camState = {
+        theta: 0.72,      // azimuth
+        phi: 1.05,        // polar angle from Y+
+        radius: 20.5,
+        targetTheta: 0.72,
+        targetPhi: 1.05,
+        targetRadius: 20.5,
+        dragging: false,
+        lastX: 0,
+        lastY: 0,
+        activePreset: 'default'
+      };
+
+      function updateCameraTransform() {
+        camState.theta += (camState.targetTheta - camState.theta) * 0.12;
+        camState.phi += (camState.targetPhi - camState.phi) * 0.12;
+        camState.radius += (camState.targetRadius - camState.radius) * 0.12;
+
+        const r = camState.radius;
+        const sinPhi = Math.sin(camState.phi);
+        camera.position.set(
+          r * sinPhi * Math.sin(camState.theta),
+          r * Math.cos(camState.phi),
+          r * sinPhi * Math.cos(camState.theta)
+        );
+        camera.lookAt(0, 0, 0);
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        camState.dragging = true;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.activePreset = 'custom';
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!camState.dragging) return;
+        const dx = e.clientX - camState.lastX;
+        const dy = e.clientY - camState.lastY;
+        camState.lastX = e.clientX;
+        camState.lastY = e.clientY;
+        camState.targetTheta -= dx * 0.0075;
+        camState.targetPhi = clamp(camState.targetPhi - dy * 0.0075, 0.08, Math.PI - 0.08);
+      });
+      window.addEventListener('pointerup', () => { camState.dragging = false; });
+
+      container.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camState.targetRadius = clamp(camState.targetRadius + e.deltaY * 0.014, 7.5, 36);
+      }, { passive: false });
+
+      function setCameraPreset(presetName, orb) {
+        camState.activePreset = presetName;
+        document.querySelectorAll('.cam-btn').forEach(btn => {
+          const active = btn.dataset.cam === presetName;
+          btn.className = active
+            ? 'cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-sky-500/20 text-sky-300 border border-sky-500/40 transition'
+            : 'cam-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition';
+        });
+
+        if (presetName === 'default') {
+          camState.targetTheta = 0.72;
+          camState.targetPhi = 1.05;
+          camState.targetRadius = 20.5;
+        } else if (presetName === 'gef') {
+          camState.targetTheta = 0.65;
+          camState.targetPhi = 1.15;
+          camState.targetRadius = 19.5;
+        } else if (presetName === 'radec') {
+          camState.targetTheta = 0.55;
+          camState.targetPhi = 1.12;
+          camState.targetRadius = 13.5;
+        } else if (presetName === 'pqw') {
+          // Look directly down wHat!
+          const w3 = gefToThree(orb.wHat).normalize();
+          camState.targetPhi = clamp(Math.acos(clamp(w3.y, -1, 1)), 0.08, Math.PI - 0.08);
+          camState.targetTheta = Math.atan2(w3.x, w3.z);
+          camState.targetRadius = Math.max(15, state.a * (1 + state.e) * SCALE * 2.5);
+        } else if (presetName === 'node') {
+          const omRad = state.raan * DEG2RAD;
+          const n3 = gefToThree({ x: Math.cos(omRad), y: Math.sin(omRad), z: 0 }).normalize();
+          camState.targetPhi = 1.38;
+          camState.targetTheta = Math.atan2(n3.x, n3.z);
+          camState.targetRadius = 16.5;
+        }
+      }
+
+      // ==========================================
+      // UPDATE 3D SCENE & UI READOUTS
+      // ==========================================
+      function updateSceneGeometry(orb) {
+        // Layer visibility
+        gefGroup.visible = state.layers.gef;
+        pqwGroup.visible = state.layers.pqw;
+        radecGroup.visible = state.layers.radec;
+        eclipticGroup.visible = state.layers.ecliptic;
+        vectorsGroup.visible = state.layers.vectors;
+
+        // Ecliptic tilt around Vernal Equinox (GEF X = Three Z)
+        eclipticGroup.rotation.set(0, 0, state.obliquity * DEG2RAD);
+
+        // Orbit Curve & Plane Fill
+        const segments = 128;
+        const pts = [];
+        const fillVerts = [];
+        for (let k = 0; k <= segments; k++) {
+          const th = (k / segments) * Math.PI * 2;
+          const r = orb.p / (1 + orb.e * Math.cos(th));
+          const xp = r * Math.cos(th);
+          const xq = r * Math.sin(th);
+          const posGEF = {
+            x: (xp * orb.pHat.x + xq * orb.qHat.x) * SCALE,
+            y: (xp * orb.pHat.y + xq * orb.qHat.y) * SCALE,
+            z: (xp * orb.pHat.z + xq * orb.qHat.z) * SCALE
+          };
+          pts.push(gefToThree(posGEF));
+        }
+        orbitLine.geometry.dispose();
+        orbitLine.geometry = new THREE.BufferGeometry().setFromPoints(pts);
+
+        for (let k = 0; k < segments; k++) {
+          fillVerts.push(0, 0, 0, pts[k].x, pts[k].y, pts[k].z, pts[k + 1].x, pts[k + 1].y, pts[k + 1].z);
+        }
+        orbitPlaneMesh.geometry.dispose();
+        orbitPlaneMesh.geometry = new THREE.BufferGeometry();
+        orbitPlaneMesh.geometry.setAttribute('position', new THREE.Float32BufferAttribute(fillVerts, 3));
+
+        // Satellite position
+        const satPosThree = gefToThree({
+          x: orb.rGEF.x * SCALE,
+          y: orb.rGEF.y * SCALE,
+          z: orb.rGEF.z * SCALE
+        });
+        satGroup.position.copy(satPosThree);
+        satGroup.lookAt(0, 0, 0);
+
+        // Perigee marker
+        const rPeri = orb.a * (1 - orb.e) * SCALE;
+        const periThree = gefToThree({
+          x: orb.pHat.x * rPeri,
+          y: orb.pHat.y * rPeri,
+          z: orb.pHat.z * rPeri
+        });
+        perigeeMarker.position.copy(periThree);
+        perigeeMarker.visible = !orb.isCircular;
+
+        // Ascending node marker (where orbit crosses Z=0 going north: theta = -omega)
+        if (!orb.isEquatorial) {
+          const nuAsc = -state.argp * DEG2RAD;
+          const rAsc = (orb.p / (1 + orb.e * Math.cos(nuAsc))) * SCALE;
+          const omRad = state.raan * DEG2RAD;
+          const ascThree = gefToThree({
+            x: Math.cos(omRad) * rAsc,
+            y: Math.sin(omRad) * rAsc,
+            z: 0
+          });
+          ascNodeMarker.position.copy(ascThree);
+          ascNodeMarker.visible = true;
+        } else {
+          ascNodeMarker.visible = false;
+        }
+
+        // Perifocal axes
+        const pqwLen = 5.4;
+        updateArrow(arrowP, orb.pHat, pqwLen);
+        updateArrow(arrowQ, orb.qHat, pqwLen);
+        updateArrow(arrowW, orb.wHat, 4.8);
+        if (orb.isCircular) {
+          arrowP.setColor(new THREE.Color(0x94a3b8));
+          arrowQ.setColor(new THREE.Color(0x94a3b8));
+        } else {
+          arrowP.setColor(new THREE.Color(0xf59e0b));
+          arrowQ.setColor(new THREE.Color(0xf59e0b));
+        }
+
+        // Vectors (r, v, h, N, e)
+        const rScaled = orb.rMag * SCALE;
+        updateArrow(arrowR, orb.rGEF, Math.max(0.1, rScaled - 0.2));
+        updateArrow(arrowV, orb.vGEF, clamp(orb.vMag * 0.34, 0.9, 3.2), {
+          x: orb.rGEF.x * SCALE,
+          y: orb.rGEF.y * SCALE,
+          z: orb.rGEF.z * SCALE
+        });
+        updateArrow(arrowH, orb.hVec, 5.8);
+        updateArrow(arrowN, orb.NVec, orb.isEquatorial ? 0 : 6.4);
+        updateArrow(arrowE, orb.eVec, orb.isCircular ? 0 : Math.max(2.6, rPeri));
+
+        // RA-Dec arcs on Celestial Sphere
+        const rUnit = { x: orb.l, y: orb.m, z: orb.n };
+        const celPtThree = gefToThree({
+          x: rUnit.x * celestialRadius,
+          y: rUnit.y * celestialRadius,
+          z: rUnit.z * celestialRadius
+        });
+        celPointMesh.position.copy(celPtThree);
+
+        // Projection line from origin to equatorial projection to celestial point
+        const alphaRad = orb.alphaDeg * DEG2RAD;
+        const deltaRad = orb.deltaDeg * DEG2RAD;
+        const eqProjThree = gefToThree({
+          x: Math.cos(alphaRad) * celestialRadius,
+          y: Math.sin(alphaRad) * celestialRadius,
+          z: 0
+        });
+        rProjLine.geometry.dispose();
+        rProjLine.geometry = new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(0, 0, 0),
+          eqProjThree,
+          celPtThree
+        ]);
+        rProjLine.computeLineDistances();
+
+        // RA arc (from Vernal Equinox I to alpha along celestial equator)
+        const raPts = [];
+        const raSteps = Math.max(12, Math.ceil(orb.alphaDeg / 6));
+        for (let k = 0; k <= raSteps; k++) {
+          const ang = (k / raSteps) * alphaRad;
+          raPts.push(gefToThree({
+            x: Math.cos(ang) * celestialRadius,
+            y: Math.sin(ang) * celestialRadius,
+            z: 0
+          }));
+        }
+        raArcLine.geometry.dispose();
+        raArcLine.geometry = new THREE.BufferGeometry().setFromPoints(raPts);
+
+        // Dec arc (from equatorial projection up/down to celPt)
+        const decPts = [];
+        const decSteps = 20;
+        for (let k = 0; k <= decSteps; k++) {
+          const ang = (k / decSteps) * deltaRad;
+          decPts.push(gefToThree({
+            x: Math.cos(ang) * Math.cos(alphaRad) * celestialRadius,
+            y: Math.cos(ang) * Math.sin(alphaRad) * celestialRadius,
+            z: Math.sin(ang) * celestialRadius
+          }));
+        }
+        decArcLine.geometry.dispose();
+        decArcLine.geometry = new THREE.BufferGeometry().setFromPoints(decPts);
+
+        // Update 3D Labels positions
+        setLabel3D('lbl-I', gefToThree({ x: 8.1, y: 0, z: 0 }), state.layers.gef);
+        setLabel3D('lbl-J', gefToThree({ x: 0, y: 8.1, z: 0 }), state.layers.gef);
+        setLabel3D('lbl-K', gefToThree({ x: 0, y: 0, z: 7.7 }), state.layers.gef);
+
+        setLabel3D('lbl-p', gefToThree({ x: orb.pHat.x * 5.8, y: orb.pHat.y * 5.8, z: orb.pHat.z * 5.8 }), state.layers.pqw && !orb.isCircular);
+        setLabel3D('lbl-q', gefToThree({ x: orb.qHat.x * 5.8, y: orb.qHat.y * 5.8, z: orb.qHat.z * 5.8 }), state.layers.pqw && !orb.isCircular);
+        setLabel3D('lbl-w', gefToThree({ x: orb.wHat.x * 5.3, y: orb.wHat.y * 5.3, z: orb.wHat.z * 5.3 }), state.layers.pqw);
+
+        const nUnit = orb.NMag > 1e-3 ? { x: orb.NVec.x / orb.NMag, y: orb.NVec.y / orb.NMag, z: 0 } : { x: 1, y: 0, z: 0 };
+        setLabel3D('lbl-N', gefToThree({ x: nUnit.x * 6.9, y: nUnit.y * 6.9, z: 0 }), state.layers.vectors && !orb.isEquatorial);
+        setLabel3D('lbl-h', gefToThree({ x: orb.wHat.x * 6.2, y: orb.wHat.y * 6.2, z: orb.wHat.z * 6.2 }), state.layers.vectors);
+        setLabel3D('lbl-e', gefToThree({ x: orb.pHat.x * Math.max(3.0, rPeri + 0.5), y: orb.pHat.y * Math.max(3.0, rPeri + 0.5), z: orb.pHat.z * Math.max(3.0, rPeri + 0.5) }), state.layers.vectors && !orb.isCircular);
+
+        const vTip = gefToThree({
+          x: orb.rGEF.x * SCALE + (orb.vGEF.x / orb.vMag) * clamp(orb.vMag * 0.34, 0.9, 3.2),
+          y: orb.rGEF.y * SCALE + (orb.vGEF.y / orb.vMag) * clamp(orb.vMag * 0.34, 0.9, 3.2),
+          z: orb.rGEF.z * SCALE + (orb.vGEF.z / orb.vMag) * clamp(orb.vMag * 0.34, 0.9, 3.2)
+        });
+        setLabel3D('lbl-v', vTip, state.layers.vectors);
+        setLabel3D('lbl-sat', satPosThree.clone().add(new THREE.Vector3(0, 0.48, 0)), true);
+
+        const midRa = alphaRad * 0.5;
+        setLabel3D('lbl-ra', gefToThree({ x: Math.cos(midRa) * (celestialRadius + 0.45), y: Math.sin(midRa) * (celestialRadius + 0.45), z: 0 }), state.layers.radec && !orb.isPoleSingular && orb.alphaDeg > 8);
+        const midDec = deltaRad * 0.5;
+        setLabel3D('lbl-dec', gefToThree({ x: Math.cos(midDec) * Math.cos(alphaRad) * (celestialRadius + 0.45), y: Math.cos(midDec) * Math.sin(alphaRad) * (celestialRadius + 0.45), z: Math.sin(midDec) * (celestialRadius + 0.45) }), state.layers.radec && Math.abs(orb.deltaDeg) > 6);
+      }
+
+      function updateUIReadouts(orb) {
+        // Sliders display
+        document.getElementById('out-a').textContent = Math.round(state.a);
+        document.getElementById('out-e').textContent = state.e.toFixed(2);
+        document.getElementById('out-i').textContent = Math.round(state.i);
+        document.getElementById('out-raan').textContent = Math.round(state.raan);
+        document.getElementById('out-argp').textContent = Math.round(state.argp);
+        document.getElementById('out-nu').textContent = state.nu.toFixed(1);
+        document.getElementById('out-obliquity').textContent = state.obliquity.toFixed(1);
+
+        // Orbit regime badge
+        const regimeEl = document.getElementById('orbit-regime-badge');
+        if (state.i < 1.5) regimeEl.textContent = 'מסלול משווני (Equatorial)';
+        else if (state.i > 178.5) regimeEl.textContent = 'מסלול משווני הפוך (Retrograde Equatorial)';
+        else if (Math.abs(state.i - 90) <= 1.5) regimeEl.textContent = 'מסלול קוטבי (Polar)';
+        else if (state.i < 90) regimeEl.textContent = 'מסלול פרוגרדי (Prograde: i < 90°)';
+        else regimeEl.textContent = 'מסלול רטרוגרדי (Retrograde: i > 90°)';
+
+        // Obliquity note
+        const obNote = document.getElementById('obliquity-note');
+        if (state.obliquity < 0.5) {
+          obNote.innerHTML = '<span class="text-rose-300 font-semibold">אזהרה: ε ≈ 0°!</span> מישור המלקה וקו המשווה מתלכדים — אין קו חיתוך ולכן נקודת השוויון האביבית (<span class="ltr-inline">γ</span>) אינה מוגדרת!';
+        } else {
+          obNote.innerHTML = 'חיתוך מישור המלקה עם קו המשווה מגדיר את קו נקודת השוויון האביבית (<span class="ltr-inline">γ / Î</span>). נסה להוריד ל-0° כדי לראות מדוע ללא נטייה אין נקודת ייחוס ייחודית!';
+        }
+
+        // Live GEF
+        document.getElementById('val-rx').textContent = orb.rGEF.x.toFixed(1);
+        document.getElementById('val-ry').textContent = orb.rGEF.y.toFixed(1);
+        document.getElementById('val-rz').textContent = orb.rGEF.z.toFixed(1);
+        document.getElementById('val-vx').textContent = orb.vGEF.x.toFixed(3);
+        document.getElementById('val-vy').textContent = orb.vGEF.y.toFixed(3);
+        document.getElementById('val-vz').textContent = orb.vGEF.z.toFixed(3);
+        document.getElementById('val-rmag').textContent = orb.rMag.toFixed(1);
+        document.getElementById('val-vmag').textContent = orb.vMag.toFixed(3);
+
+        // Live RA-Dec
+        document.getElementById('val-alpha').textContent = orb.isPoleSingular ? 'לא מוגדר!' : orb.alphaDeg.toFixed(1) + '°';
+        document.getElementById('val-delta').textContent = orb.deltaDeg.toFixed(1) + '°';
+        document.getElementById('val-l').textContent = orb.l.toFixed(3);
+        document.getElementById('val-m').textContent = orb.m.toFixed(3);
+        document.getElementById('val-n').textContent = orb.n.toFixed(3);
+        document.getElementById('val-quad-m').textContent = orb.isPoleSingular
+          ? 'cos(δ) ≈ 0 ⇒ סינגולריות!'
+          : (orb.m >= 0 ? 'm ≥ 0 ⇒ 0° ≤ α ≤ 180°' : 'm < 0 ⇒ 180° < α < 360°');
+
+        const radecBadge = document.getElementById('badge-radec-status');
+        if (orb.isPoleSingular) {
+          radecBadge.textContent = 'סינגולריות קוטב!';
+          radecBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else {
+          radecBadge.textContent = 'תקין';
+          radecBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-teal-500/15 text-teal-300';
+        }
+
+        // Live COE
+        document.getElementById('val-coe-a').textContent = Math.round(orb.a);
+        document.getElementById('val-coe-e').textContent = orb.e.toFixed(2);
+        document.getElementById('val-coe-i').textContent = orb.iCalc.toFixed(1) + '°';
+        document.getElementById('val-coe-raan').textContent = orb.isEquatorial ? 'לא מוגדר' : orb.raanCalc.toFixed(1) + '°';
+        document.getElementById('val-coe-argp').textContent = (orb.isEquatorial || orb.isCircular) ? 'לא מוגדר' : orb.argpCalc.toFixed(1) + '°';
+        document.getElementById('val-coe-nu').textContent = orb.isCircular ? 'לא מוגדר' : orb.nuCalc.toFixed(1) + '°';
+        document.getElementById('val-hmag').textContent = Math.round(orb.hMag);
+        document.getElementById('val-period').textContent = orb.periodMin.toFixed(1);
+
+        document.getElementById('box-coe-raan').className = orb.isEquatorial
+          ? 'bg-rose-950/60 rounded-lg p-2 border border-rose-500/50'
+          : 'bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20';
+        document.getElementById('box-coe-argp').className = (orb.isEquatorial || orb.isCircular)
+          ? 'bg-rose-950/60 rounded-lg p-2 border border-rose-500/50'
+          : 'bg-slate-900/80 rounded-lg p-2 border border-emerald-500/20';
+        document.getElementById('box-coe-nu').className = orb.isCircular
+          ? 'bg-rose-950/60 rounded-lg p-2 border border-rose-500/50'
+          : 'bg-sky-950/60 rounded-lg p-2 border border-sky-500/40';
+
+        const coeBadge = document.getElementById('badge-coe-status');
+        if (orb.isEquatorial || orb.isCircular) {
+          coeBadge.textContent = 'סינגולריות!';
+          coeBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else {
+          coeBadge.textContent = '5/6 קבועים';
+          coeBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300';
+        }
+
+        // Live PQW
+        document.getElementById('val-rp').textContent = orb.rp.toFixed(1);
+        document.getElementById('val-rq').textContent = orb.rq.toFixed(1);
+        document.getElementById('val-vp').textContent = orb.vp.toFixed(3);
+        document.getElementById('val-vq').textContent = orb.vq.toFixed(3);
+        document.getElementById('val-vr').textContent = orb.vr.toFixed(3);
+        document.getElementById('val-vr-dir').textContent = orb.vr >= 0 ? 'vr ≥ 0 (מתרחק מהפריגיאה)' : 'vr < 0 (מתקרב לפריגיאה)';
+
+        const pqwBadge = document.getElementById('badge-pqw-status');
+        if (orb.isCircular) {
+          pqwBadge.textContent = 'ציר p̂ לא יחיד (e=0)';
+          pqwBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        } else {
+          pqwBadge.textContent = 'דו-ממד (w ≡ 0)';
+          pqwBadge.className = 'text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300';
+        }
+
+        // Singularity Banner on 3D Canvas
+        const banner = document.getElementById('singularity-banner');
+        const bannerTitle = document.getElementById('singularity-title');
+        const bannerDesc = document.getElementById('singularity-desc');
+        const warnings = [];
+        if (orb.isCircular && orb.isEquatorial) {
+          warnings.push('סינגולריות כפולה (e=0 וגם i=0°/180°): אין פריגיאה ואין קו צמתים! ב-COE האלמנטים Ω, ω, θ אינם מוגדרים, וב-PQW אין ציר p̂. שים לב ש-GEF ממשיכה לעבוד ללא שום בעיה!');
+        } else {
+          if (orb.isCircular) warnings.push('מסלול מעגלי (e ≈ 0): וקטור האקסצנטריות e מתאפס ולכן אין פריגיאה — ω ו-θ ב-COE וציר p̂ ב-PQW אינם מוגדרים. GEF יציבה לחלוטין.');
+          if (orb.isEquatorial) warnings.push('מסלול משווני (i ≈ 0° או 180°): קו הצמתים N = K̂ × h מתאפס — Ω ו-ω ב-COE אינם מוגדרים! GEF יציבה לחלוטין.');
+        }
+        if (orb.isPoleSingular) {
+          warnings.push('מעבר מעל הקוטב השמימי (δ ≈ ±90°): ב-RA-Dec מתקיים cos(δ) → 0, ולכן העלייה הישרה α אינה מוגדרת וקופצת ב-180°!');
+        }
+
+        if (warnings.length > 0) {
+          banner.classList.remove('hidden');
+          bannerTitle.textContent = warnings.length > 1 ? 'זוהו מספר סינגולריות בו-זמנית!' : 'זוהתה סינגולריות במערכת צירים!';
+          bannerDesc.textContent = warnings.join(' ');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        // Algorithm Tab Readouts
+        document.getElementById('algo-step1').textContent =
+          `r = ${orb.rMag.toFixed(1)} km | v = ${orb.vMag.toFixed(3)} km/s | vr = ${orb.vr.toFixed(3)} km/s`;
+        document.getElementById('algo-step2').textContent =
+          `h = [${Math.round(orb.hVec.x)}, ${Math.round(orb.hVec.y)}, ${Math.round(orb.hVec.z)}] | h = ${Math.round(orb.hMag)} | i = ${orb.iCalc.toFixed(1)}°`;
+        document.getElementById('algo-step3').textContent = orb.isEquatorial
+          ? `N = [0, 0, 0] ⇒ N=0 (אין צומת, Ω לא מוגדר)`
+          : `N = [${Math.round(orb.NVec.x)}, ${Math.round(orb.NVec.y)}, 0] | Ny ${orb.NVec.y >= 0 ? '≥' : '<'} 0 ⇒ Ω = ${orb.raanCalc.toFixed(1)}°`;
+        document.getElementById('algo-step4').textContent = orb.isCircular
+          ? `|e| ≈ 0 ⇒ אין פריגיאה (ω, θ לא מוגדרים)`
+          : `e = ${orb.eMag.toFixed(3)} | ez ${orb.eVec.z >= 0 ? '≥' : '<'} 0 ⇒ ω = ${orb.argpCalc !== null ? orb.argpCalc.toFixed(1) + '°' : 'N/A'} | vr ${orb.vr >= 0 ? '≥' : '<'} 0 ⇒ θ = ${orb.nuCalc.toFixed(1)}°`;
+      }
+
+      // ==========================================
+      // CONTROLS & INTERACTIVITY
+      // ==========================================
+      function syncSlidersFromState() {
+        document.getElementById('slider-a').value = state.a;
+        document.getElementById('slider-e').value = state.e;
+        document.getElementById('slider-i').value = state.i;
+        document.getElementById('slider-raan').value = state.raan;
+        document.getElementById('slider-argp').value = state.argp;
+        document.getElementById('slider-nu').value = state.nu;
+        document.getElementById('slider-obliquity').value = state.obliquity;
+      }
+
+      function bindSlider(id, key) {
+        document.getElementById(id).addEventListener('input', (e) => {
+          state[key] = parseFloat(e.target.value);
+          // Prevent perigee from crashing inside Earth
+          if (key === 'a' || key === 'e') {
+            const minA = (R_EARTH + 450) / (1 - state.e);
+            if (state.a < minA) {
+              state.a = Math.ceil(minA / 100) * 100;
+              document.getElementById('slider-a').value = state.a;
+            }
+          }
+          const orb = computeOrbitalState();
+          updateSceneGeometry(orb);
+          updateUIReadouts(orb);
+        });
+      }
+
+      bindSlider('slider-a', 'a');
+      bindSlider('slider-e', 'e');
+      bindSlider('slider-i', 'i');
+      bindSlider('slider-raan', 'raan');
+      bindSlider('slider-argp', 'argp');
+      bindSlider('slider-nu', 'nu');
+      bindSlider('slider-obliquity', 'obliquity');
+
+      // Layer Toggles
+      const layerMap = {
+        'toggle-gef': 'gef',
+        'toggle-pqw': 'pqw',
+        'toggle-radec': 'radec',
+        'toggle-ecliptic': 'ecliptic',
+        'toggle-vectors': 'vectors'
+      };
+      Object.entries(layerMap).forEach(([id, key]) => {
+        document.getElementById(id).addEventListener('change', (e) => {
+          state.layers[key] = e.target.checked;
+          const orb = computeOrbitalState();
+          updateSceneGeometry(orb);
+        });
+      });
+
+      document.getElementById('toggle-earth-spin').addEventListener('change', (e) => {
+        state.earthSpin = e.target.checked;
+      });
+
+      // Play / Pause
+      const btnPlay = document.getElementById('btn-play');
+      const labelPlay = document.getElementById('label-play');
+      function updatePlayButton() {
+        labelPlay.textContent = state.playing ? 'השהה מסלול' : 'המשך מסלול';
+        const icon = document.getElementById('icon-play');
+        if (icon) {
+          icon.setAttribute('data-lucide', state.playing ? 'pause' : 'play');
+          if (window.lucide) window.lucide.createIcons();
+        }
+      }
+      btnPlay.addEventListener('click', () => {
+        state.playing = !state.playing;
+        updatePlayButton();
+      });
+
+      document.getElementById('select-speed').addEventListener('change', (e) => {
+        state.speed = parseFloat(e.target.value);
+      });
+
+      // Reset
+      document.getElementById('btn-reset').addEventListener('click', () => {
+        applyPreset('general');
+      });
+
+      // Tabs switching
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabName;
+          btn.className = active
+            ? 'tab-btn flex-1 min-w-[140px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-sky-400 text-sky-300 bg-sky-500/10 flex items-center justify-center gap-2 transition'
+            : 'tab-btn flex-1 min-w-[140px] px-4 py-3 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center justify-center gap-2 transition';
+        });
+        document.querySelectorAll('.tab-panel').forEach(panel => {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
+        });
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Camera Preset Buttons
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const orb = computeOrbitalState();
+          setCameraPreset(btn.dataset.cam, orb);
+        });
+      });
+
+      // Orbit Presets
+      const presets = {
+        general:    { a: 20000, e: 0.45, i: 50,  raan: 40, argp: 55,  nu: 45, insight: 'מסלול אליפטי מוטה: כל 4 מערכות הצירים מוגדרות היטב. נסה לעבור למבט "מישור המסלול (PQW 2D)" כדי לראות כיצד מערכת PQW הופכת את המסלול התלת-ממדי לדו-ממדי!' },
+        circular:   { a: 16000, e: 0.00, i: 52,  raan: 35, argp: 0,   nu: 40, insight: 'מסלול מעגלי (e = 0): שים לב שווקטור האקסצנטריות e נעלם, ואין נקודת פריגיאה — לכן ω, θ ב-COE וציר p̂ ב-PQW מאבדים משמעות, בעוד GEF יציבה לחלוטין.' },
+        geo:        { a: 32000, e: 0.00, i: 0,   raan: 0,  argp: 0,   nu: 30, insight: 'סינגולריות כפולה (משווני + מעגלי): גם קו הצמתים N וגם וקטור האקסצנטריות e מתאפסים! זו דוגמה קלאסית ליתרון המכריע של GEF בחישובי טיסה.' },
+        polar:      { a: 18000, e: 0.10, i: 90,  raan: 30, argp: 0,   nu: 84, insight: 'מסלול קוטבי (i = 90°): עקוב אחרי הלוויין כשהוא חולף מעל הקוטב הצפוני (δ → 90°). זווית העלייה הישרה α הופכת ללא מוגדרת וקופצת ב-180° בבת אחת!' },
+        retrograde: { a: 19000, e: 0.30, i: 135, raan: 60, argp: 40,  nu: 30, insight: 'מסלול רטרוגרדי (i > 90°): הלוויין נע נגד כיוון סיבוב כדור הארץ, ווקטור התנע הזוויתי h (סגול) מצביע דרומה (hz < 0).' },
+        molniya:    { a: 26600, e: 0.72, i: 63,  raan: 20, argp: 270, nu: 10, insight: 'מסלול מולנייה (אקסצנטריות גבוהה e = 0.72): שים לב לשימור התנע הזוויתי (חוק קפלר השני) — הלוויין טס במהירות אדירה בפריגיאה ומזדחל באפוגיאה!' }
+      };
+
+      function applyPreset(name) {
+        const p = presets[name];
+        if (!p) return;
+        state.a = p.a;
+        state.e = p.e;
+        state.i = p.i;
+        state.raan = p.raan;
+        state.argp = p.argp;
+        state.nu = p.nu;
+        state.obliquity = 23.4;
+        syncSlidersFromState();
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          const active = btn.dataset.preset === name;
+          btn.className = active
+            ? 'preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-sky-500/50 bg-sky-500/15 text-sky-200 hover:bg-sky-500/25 transition'
+            : 'preset-btn text-right px-2.5 py-2 rounded-lg text-xs border border-slate-700/80 bg-slate-900/80 text-slate-200 hover:border-slate-500 transition';
+        });
+
+        document.getElementById('dynamic-insight').innerHTML = '<strong>תובנה מהתרחיש:</strong> ' + p.insight;
+        const orb = computeOrbitalState();
+        updateSceneGeometry(orb);
+        updateUIReadouts(orb);
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.preset));
+      });
+
+      // Interactive "Stress-Test" buttons inside Pros & Cons cards
+      document.querySelectorAll('.stress-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const action = btn.dataset.stress;
+          if (action === 'gef-flux') {
+            applyPreset('general');
+            state.playing = true;
+            updatePlayButton();
+            switchTab('live');
+            setCameraPreset('gef', computeOrbitalState());
+          } else if (action === 'radec-pole') {
+            applyPreset('polar');
+            state.layers.radec = true;
+            document.getElementById('toggle-radec').checked = true;
+            state.playing = true;
+            state.speed = 0.25;
+            document.getElementById('select-speed').value = '0.25';
+            updatePlayButton();
+            switchTab('live');
+            setCameraPreset('radec', computeOrbitalState());
+          } else if (action === 'coe-circ') {
+            applyPreset('circular');
+            switchTab('live');
+          } else if (action === 'coe-eq') {
+            applyPreset('geo');
+            switchTab('live');
+          } else if (action === 'pqw-2d') {
+            applyPreset('general');
+            state.layers.pqw = true;
+            document.getElementById('toggle-pqw').checked = true;
+            const orb = computeOrbitalState();
+            setCameraPreset('pqw', orb);
+            switchTab('live');
+          }
+        });
+      });
+
+      // ==========================================
+      // ANIMATION LOOP & RESIZE
+      // ==========================================
+      let lastTime = performance.now();
+      let animId = null;
+
+      function animate(now) {
+        animId = requestAnimationFrame(animate);
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (state.playing) {
+          // Physical angular rate d(theta)/dt = h / r^2, scaled for visual clarity
+          const p = state.a * (1 - state.e * state.e);
+          const hMag = Math.sqrt(MU * p);
+          const rMag = p / (1 + state.e * Math.cos(state.nu * DEG2RAD));
+          const omegaRadPerSec = hMag / (rMag * rMag); // true rad/s
+          const timeWarp = 1400 * state.speed; // visual time acceleration
+          const dNuDeg = omegaRadPerSec * timeWarp * dt * RAD2DEG;
+          state.nu = (state.nu + dNuDeg) % 360;
+          document.getElementById('slider-nu').value = state.nu;
+
+          const orb = computeOrbitalState();
+          updateSceneGeometry(orb);
+          updateUIReadouts(orb);
+        }
+
+        if (state.earthSpin) {
+          earthMesh.rotation.y += dt * 0.22 * state.speed;
+        }
+
+        updateCameraTransform();
+        renderer.render(scene, camera);
+        projectLabels();
+      }
+
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      // Initial render
+      if (window.lucide) window.lucide.createIcons();
+      const initialOrb = computeOrbitalState();
+      updateSceneGeometry(initialOrb);
+      updateUIReadouts(initialOrb);
+      updateCameraTransform();
+      if (animId) cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
