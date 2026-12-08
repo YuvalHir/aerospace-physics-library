@@ -1,0 +1,1652 @@
+<!DOCTYPE html><html lang="he" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>תרגול 1: טריגונומטריה כדורית ובעיית שני הגופים — מבוא להנדסת חלל</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Heebo, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+
+  <!-- KaTeX for crisp math rendering -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Heebo', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              navy: '#0F172A',
+              royal: '#2563EB',
+              emerald: '#10B981',
+              amber: '#F59E0B',
+              surface: '#F8FAFC',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Heebo', 'Inter', sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      overflow-x: hidden;
+    }
+
+    /* Isolate LTR math and technical identifiers */
+    .ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
+    .katex-display {
+      direction: ltr;
+      unicode-bidi: isolate;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 0.4rem 0;
+      margin: 0.5rem 0;
+    }
+
+    .katex {
+      direction: ltr;
+      unicode-bidi: isolate;
+      font-size: 1.06em;
+    }
+
+    input[type="range"] {
+      accent-color: #2563EB;
+    }
+
+    input[type="number"] {
+      direction: ltr;
+      text-align: left;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-stage {
+      animation: fadeSlideUp 0.3s ease-out forwards;
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:Heebo, Inter, sans-serif;font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:JetBrains Mono, monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.top-0{top:0px}.z-40{z-index:40}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-4{margin-bottom:1rem}.mt-10{margin-top:2.5rem}.mt-2{margin-top:0.5rem}.mt-5{margin-top:1.25rem}.mb-1{margin-bottom:0.25rem}.block{display:block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-10{height:2.5rem}.h-16{height:4rem}.h-2\.5{height:0.625rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-6{height:1.5rem}.h-64{height:16rem}.h-full{height:100%}.min-h-screen{min-height:100vh}.w-10{width:2.5rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-full{width:100%}.w-6{width:1.5rem}.max-w-4xl{max-width:56rem}.max-w-6xl{max-width:72rem}.max-w-md{max-width:28rem}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.cursor-pointer{cursor:pointer}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.gap-4{gap:1rem}.gap-3\.5{gap:0.875rem}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-200 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(226 232 240 / var(--tw-divide-opacity, 1))}.overflow-x-auto{overflow-x:auto}.whitespace-nowrap{white-space:nowrap}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.border{border-width:1px}.border-2{border-width:2px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200{--tw-border-opacity:1;border-color:rgb(253 230 138 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-300{--tw-border-opacity:1;border-color:rgb(203 213 225 / var(--tw-border-opacity, 1))}.border-blue-200{--tw-border-opacity:1;border-color:rgb(191 219 254 / var(--tw-border-opacity, 1))}.border-cyan-400\/40{border-color:rgb(34 211 238 / 0.4)}.border-emerald-400\/40{border-color:rgb(52 211 153 / 0.4)}.border-slate-700{--tw-border-opacity:1;border-color:rgb(51 65 85 / var(--tw-border-opacity, 1))}.border-slate-800{--tw-border-opacity:1;border-color:rgb(30 41 59 / var(--tw-border-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-amber-50\/90{background-color:rgb(255 251 235 / 0.9)}.bg-blue-600{--tw-bg-opacity:1;background-color:rgb(37 99 235 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-blue-50{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.bg-blue-50\/40{background-color:rgb(239 246 255 / 0.4)}.bg-cyan-500\/20{background-color:rgb(6 182 212 / 0.2)}.bg-emerald-500\/20{background-color:rgb(16 185 129 / 0.2)}.bg-indigo-50{--tw-bg-opacity:1;background-color:rgb(238 242 255 / var(--tw-bg-opacity, 1))}.bg-slate-200{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.bg-slate-800\/90{background-color:rgb(30 41 59 / 0.9)}.bg-slate-950{--tw-bg-opacity:1;background-color:rgb(2 6 23 / var(--tw-bg-opacity, 1))}.p-4{padding:1rem}.p-6{padding:1.5rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.px-6{padding-left:1.5rem;padding-right:1.5rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-6{padding-top:1.5rem;padding-bottom:1.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.pt-6{padding-top:1.5rem}.pb-1{padding-bottom:0.25rem}.text-center{text-align:center}.text-right{text-align:right}.font-mono{font-family:JetBrains Mono, monospace}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-semibold{font-weight:600}.font-normal{font-weight:400}.leading-tight{line-height:1.25}.leading-relaxed{line-height:1.625}.leading-snug{line-height:1.375}.tracking-tight{letter-spacing:-0.025em}.text-amber-500{--tw-text-opacity:1;color:rgb(245 158 11 / var(--tw-text-opacity, 1))}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-blue-400{--tw-text-opacity:1;color:rgb(96 165 250 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.text-amber-300{--tw-text-opacity:1;color:rgb(252 211 77 / var(--tw-text-opacity, 1))}.text-amber-400{--tw-text-opacity:1;color:rgb(251 191 36 / var(--tw-text-opacity, 1))}.text-amber-950{--tw-text-opacity:1;color:rgb(69 26 3 / var(--tw-text-opacity, 1))}.text-blue-700{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.text-cyan-300{--tw-text-opacity:1;color:rgb(103 232 249 / var(--tw-text-opacity, 1))}.text-cyan-400{--tw-text-opacity:1;color:rgb(34 211 238 / var(--tw-text-opacity, 1))}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-400{--tw-text-opacity:1;color:rgb(52 211 153 / var(--tw-text-opacity, 1))}.text-indigo-700{--tw-text-opacity:1;color:rgb(67 56 202 / var(--tw-text-opacity, 1))}.text-rose-300{--tw-text-opacity:1;color:rgb(253 164 175 / var(--tw-text-opacity, 1))}.text-rose-400{--tw-text-opacity:1;color:rgb(251 113 133 / var(--tw-text-opacity, 1))}.text-slate-300{--tw-text-opacity:1;color:rgb(203 213 225 / var(--tw-text-opacity, 1))}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur{--tw-backdrop-blur:blur(8px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.hover\:border-blue-300:hover{--tw-border-opacity:1;border-color:rgb(147 197 253 / var(--tw-border-opacity, 1))}.hover\:bg-blue-700:hover{--tw-bg-opacity:1;background-color:rgb(29 78 216 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-amber-100:hover{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50:hover{--tw-bg-opacity:1;background-color:rgb(239 246 255 / var(--tw-bg-opacity, 1))}.hover\:bg-blue-50\/70:hover{background-color:rgb(239 246 255 / 0.7)}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.hover\:text-blue-700:hover{--tw-text-opacity:1;color:rgb(29 78 216 / var(--tw-text-opacity, 1))}.hover\:opacity-80:hover{opacity:0.8}.hover\:shadow:hover{--tw-shadow:0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 1px 3px 0 var(--tw-shadow-color), 0 1px 2px -1px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.disabled\:pointer-events-none:disabled{pointer-events:none}.disabled\:opacity-40:disabled{opacity:0.4}@media (min-width: 640px){.sm\:block{display:block}.sm\:h-72{height:18rem}.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-5{padding:1.25rem}.sm\:px-6{padding-left:1.5rem;padding-right:1.5rem}.sm\:py-8{padding-top:2rem;padding-bottom:2rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}.sm\:text-sm{font-size:0.875rem;line-height:1.25rem}.sm\:text-3xl{font-size:1.875rem;line-height:2.25rem}.sm\:text-lg{font-size:1.125rem;line-height:1.75rem}}@media (min-width: 768px){.md\:col-span-2{grid-column:span 2 / span 2}.md\:col-span-3{grid-column:span 3 / span 3}.md\:grid-cols-5{grid-template-columns:repeat(5, minmax(0, 1fr))}}</style></head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BRILLIANT-STYLE HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-xs">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand & Title -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center font-bold shadow-sm shrink-0">
+          <svg class="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">תרגול 1: טריגונומטריה כדורית ובעיית 2 הגופים</div>
+          <div class="text-xs text-slate-500 hidden sm:block">מבוא להנדסת חלל • <span class="ltr">TAS1.pdf</span> • למידה אקטיבית</div>
+        </div>
+      </div>
+
+      <!-- Segmented Progress Stepper -->
+      <div class="flex-1 max-w-md flex flex-col gap-1.5">
+        <div class="flex justify-between text-xs font-bold text-slate-500">
+          <span id="topStageLabel">שלב 1 מתוך 4</span>
+          <span id="topProgressPct">0% הושלם</span>
+        </div>
+        <div id="topStepperBar" class="flex gap-1.5 h-2.5 w-full"><button type="button" onclick="goToStage(0)" title="שלב 1: טריגונומטריה כדורית (ספרית) מול מישורית" class="flex-1 h-full rounded-full bg-blue-600 transition hover:opacity-80"></button><button type="button" onclick="goToStage(1)" title="שלב 2: בעיית שני הגופים והבעיה המוגבלת" class="flex-1 h-full rounded-full bg-slate-200 transition hover:opacity-80"></button><button type="button" onclick="goToStage(2)" title="שלב 3: קבועי התנועה וזווית המסלול φ" class="flex-1 h-full rounded-full bg-slate-200 transition hover:opacity-80"></button><button type="button" onclick="goToStage(3)" title="שלב 4: פתרון מודרך של התרגיל המספרי (עמוד 4)" class="flex-1 h-full rounded-full bg-slate-200 transition hover:opacity-80"></button></div>
+      </div>
+
+      <!-- XP Badge & Reset -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1.5 rounded-full text-xs sm:text-sm font-extrabold shadow-2xs">
+          <svg class="w-4 h-4 text-amber-500" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"></path>
+          </svg>
+          <span id="xpDisplay">0 XP</span>
+        </div>
+        <button id="openResetModalBtn" class="text-xs text-slate-400 hover:text-rose-600 px-2 py-1.5 rounded-lg hover:bg-rose-50 transition font-semibold">
+          איפוס
+        </button>
+      </div>
+    </div>
+
+    <!-- Stage Pills Navigation Bar -->
+    <div class="bg-slate-50 border-t border-slate-200/80">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-2 flex items-center gap-2 overflow-x-auto" id="stageNavPills">
+          <button type="button" onclick="goToStage(0)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-900 text-white shadow-2xs">
+            1. טריגונומטריה כדורית
+          </button>
+        
+          <button type="button" onclick="goToStage(1)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700">
+            2. בעיית שני הגופים
+          </button>
+        
+          <button type="button" onclick="goToStage(2)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700">
+            3. קבועי תנועה וזווית φ
+          </button>
+        
+          <button type="button" onclick="goToStage(3)" class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700">
+            4. התרגיל המספרי המלא
+          </button>
+        </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <div id="stageRoot" class="space-y-6 animate-stage">
+        <div class="space-y-2 pb-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+            עמוד 1 מתוך 4 ב-TAS1.pdf
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">שלב 1: טריגונומטריה כדורית (ספרית) מול מישורית</h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">כיצד מחשבים זוויות ומסלולים על פני כדור? הכרת משולש כדורי תקין (Proper Spherical Triangle), משפטי הקוסינוסים והסינוסים הכדוריים.</p>
+        </div>
+        
+          <!-- Concept Card 1: Geometry of Spherical Triangle -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+              עמוד 1 • גיאומטריה על פני כדור (<span class="ltr">Spherical Trigonometry</span>)
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">מדוע אנו זקוקים לטריגונומטריה כדורית בהנדסת חלל?</h2>
+            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+              בניתוח שינוי מסלול של לוויין הנע סביב כדור הארץ (למשל מעבר בין מישורי מסלול בעלי אינקלינציה שונה), המסלולים משורטטים על פני <strong>ספירת הייחוס (הכדור)</strong>. בניגוד למשולש מישורי שטוח:
+            </p>
+            <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-extrabold text-slate-900">מהן "הצלעות" <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a, b, c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">c</span></span></span></span></span></span>?</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  הצלעות <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a, b, c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">c</span></span></span></span></span></span> הן <strong>קשתות על פני הכדור</strong> השייכות למעגלים גדולים (<span class="ltr">Great Circles</span> — מעגלים שמרכזם מתלכד עם מרכז הכדור, הנקודה האדומה בשרטוט). <strong>אורך כל קשת נמדד בזווית (ברדיאנים או מעלות)</strong> הנשענת עליה ממרכז הכדור!
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-extrabold text-slate-900">מהן "הזוויות" <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo separator="true">,</mo><mi>β</mi><mo separator="true">,</mo><mi>γ</mi></mrow><annotation encoding="application/x-tex">\alpha, \beta, \gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span></span></span></span></span></span> (או <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo separator="true">,</mo><mi>B</mi><mo separator="true">,</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">A, B, C</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8778em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">A</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0715em;">C</span></span></span></span></span></span>)?</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  הזוויות בקודקודי המשולש הכדורי הן <strong>הזוויות הדיהדרליות (הזוויות בין המישורים)</strong> של המעגלים הגדולים הנחתכים בכל קודקוד.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Spherical Triangle Canvas -->
+            <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 text-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-blue-400">סימולטור אינטראקטיבי • <span class="ltr">Proper Spherical Triangle</span></span>
+                  <h3 class="text-base font-extrabold text-white">חקרו משולש כדורי על פני ספירה</h3>
+                </div>
+                <div class="flex gap-2 text-xs">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 ltr font-mono" id="sphAngleSumBadge">α+β+γ = 219°</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 ltr font-mono" id="sphSideSumBadge">a+b+c = 198°</span>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-5 gap-4 items-center">
+                <div class="md:col-span-3">
+                  <canvas id="sphericalCanvas" class="w-full h-64 sm:h-72 rounded-xl bg-slate-950 border border-slate-800 block" width="448" height="288"></canvas>
+                </div>
+                <div class="md:col-span-2 space-y-3 bg-slate-800/90 p-4 rounded-xl border border-slate-700 text-xs">
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>צלע/קשת <span class="ltr text-amber-400"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span></span></span>
+                      <span class="ltr font-mono text-amber-300" id="sphBVal">60°</span>
+                    </div>
+                    <input type="range" id="sphBSlider" min="20" max="120" step="5" value="60" class="w-full cursor-pointer">
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>צלע/קשת <span class="ltr text-cyan-400"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>c</mi></mrow><annotation encoding="application/x-tex">c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal">c</span></span></span></span></span></span></span>
+                      <span class="ltr font-mono text-cyan-300" id="sphCVal">70°</span>
+                    </div>
+                    <input type="range" id="sphCSlider" min="20" max="120" step="5" value="70" class="w-full cursor-pointer">
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>זווית בין המישורים <span class="ltr text-rose-400"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi></mrow><annotation encoding="application/x-tex">\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span></span></span></span></span></span></span>
+                      <span class="ltr font-mono text-rose-300" id="sphAlphaVal">75°</span>
+                    </div>
+                    <input type="range" id="sphAlphaSlider" min="20" max="150" step="5" value="75" class="w-full cursor-pointer">
+                  </div>
+
+                  <div class="p-3 rounded-lg bg-slate-900 border border-slate-700 space-y-1 ltr font-mono text-[11px]">
+                    <div class="text-slate-400">// חישוב לפי משפט הקוסינוסים הכדורי:</div>
+                    <div class="text-emerald-400 font-bold" id="sphComputedA">a = 67.6°</div>
+                    <div class="text-slate-300" id="sphComputedBetaGamma">β = 64.8°, γ = 79.1°</div>
+                  </div>
+                  <p class="text-[11px] text-slate-300 leading-relaxed">
+                    שימו לב: סכום הזוויות במשולש כדורי <strong>תמיד גדול מ-<span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span></span></strong> (<span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>≤</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo>≤</mo><mn>54</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ \le \alpha+\beta+\gamma \le 540^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8101em; vertical-align: -0.136em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8304em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">54</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span></span>), וסכום הקשתות מקיים <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0</mn><mo>∘</mo></msup><mo>≤</mo><mi>a</mi><mo>+</mo><mi>b</mi><mo>+</mo><mi>c</mi><mo>≤</mo><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">0^\circ \le a+b+c \le 360^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8101em; vertical-align: -0.136em;"></span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.7778em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.7719em; vertical-align: -0.136em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span></span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 2: Comparison Table of Laws -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              עמוד 1 • השוואת נוסחאות: מישור מול כדור
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">משפטי הקוסינוסים והסינוסים בטריגונומטריה כדורית</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm text-right">
+                <thead class="bg-slate-900 text-white">
+                  <tr>
+                    <th class="p-3 font-bold">המשפט</th>
+                    <th class="p-3 font-bold">טריגונומטריה מישורית</th>
+                    <th class="p-3 font-bold">טריגונומטריה כדורית (<span class="ltr">Proper Spherical</span>)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הקוסינוסים לצלעות</td>
+                    <td class="p-3 ltr text-center"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><msup><mi>b</mi><mn>2</mn></msup><mo>−</mo><mn>2</mn><mi>a</mi><mi>b</mi><mi>cos</mi><mo>⁡</mo><mi>γ</mi></mrow><annotation encoding="application/x-tex">c^2 = a^2 + b^2 - 2ab\cos\gamma</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8641em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.9474em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord mathnormal">a</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.9474em; vertical-align: -0.0833em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.8641em;"><span class="" style="top: -3.113em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord">2</span><span class="mord mathnormal">ab</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span></span></span></span></span></span></td>
+                    <td class="p-3 ltr text-center bg-blue-50/40"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>a</mi><mo>=</mo><mi>cos</mi><mo>⁡</mo><mi>b</mi><mi>cos</mi><mo>⁡</mo><mi>c</mi><mo>+</mo><mi>sin</mi><mo>⁡</mo><mi>b</mi><mi>sin</mi><mo>⁡</mo><mi>c</mi><mi>cos</mi><mo>⁡</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">\cos a = \cos b\cos c + \sin b\sin c\cos\alpha</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">a</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.7778em; vertical-align: -0.0833em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">c</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span></span></span></span></span></span></td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הקוסינוסים לזוויות<br><span class="text-xs font-normal text-slate-500">(ייחודי לכדור!)</span></td>
+                    <td class="p-3 text-center text-slate-500">אין מקבילה (הזוויות קובעות רק דמיון, לא גודל)</td>
+                    <td class="p-3 ltr text-center bg-blue-50/40"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>α</mi><mo>=</mo><mo>−</mo><mi>cos</mi><mo>⁡</mo><mi>β</mi><mi>cos</mi><mo>⁡</mo><mi>γ</mi><mo>+</mo><mi>sin</mi><mo>⁡</mo><mi>β</mi><mi>sin</mi><mo>⁡</mo><mi>γ</mi><mi>cos</mi><mo>⁡</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">\cos\alpha = -\cos\beta\cos\gamma + \sin\beta\sin\gamma\cos a</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord">−</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">a</span></span></span></span></span></span></td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הסינוסים</td>
+                    <td class="p-3 ltr text-center"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mi>a</mi><mrow><mi>sin</mi><mo>⁡</mo><mi>α</mi></mrow></mfrac><mo>=</mo><mfrac><mi>b</mi><mrow><mi>sin</mi><mo>⁡</mo><mi>β</mi></mrow></mfrac><mo>=</mo><mfrac><mi>c</mi><mrow><mi>sin</mi><mo>⁡</mo><mi>γ</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{a}{\sin\alpha} = \frac{b}{\sin\beta} = \frac{c}{\sin\gamma}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1.7936em; vertical-align: -0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.1076em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">a</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.686em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 2.2519em; vertical-align: -0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.3714em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">b</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.8804em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 1.988em; vertical-align: -0.8804em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.1076em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mord mathnormal">c</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.8804em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></td>
+                    <td class="p-3 ltr text-center bg-blue-50/40"><span><span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo></mrow><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>α</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo></mrow><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>β</mi><mo stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>γ</mi><mo stretchy="false">)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">\frac{\sin(a)}{\sin(\alpha)} = \frac{\sin(b)}{\sin(\beta)} = \frac{\sin(c)}{\sin(\gamma)}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 2.363em; vertical-align: -0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.427em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal">a</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 2.363em; vertical-align: -0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.427em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 2.363em; vertical-align: -0.936em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height: 1.427em;"><span class="" style="top: -2.314em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mclose">)</span></span></span><span class="" style="top: -3.23em;"><span class="pstrut" style="height: 3em;"></span><span class="frac-line" style="border-bottom-width: 0.04em;"></span></span><span class="" style="top: -3.677em;"><span class="pstrut" style="height: 3em;"></span><span class="mord"><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal">c</span><span class="mclose">)</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height: 0.936em;"><span class=""></span></span></span></span></span><span class="mclose nulldelimiter"></span></span></span></span></span></span></span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+              <strong>⚠️ דגש קריטי מהתרגול:</strong> בהינתן ערך של סינוס או קוסינוס של זווית, קיימים <strong>2 פתרונות אפשריים</strong> במעגל היחידה (למשל עבור <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mi>θ</mi><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\sin\theta = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">θ</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0.5</span></span></span></span></span></span> ייתכן <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">30^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span></span> או <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">150^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">15</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span></span>; עבור <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">\cos\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mop">cos</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">θ</span></span></span></span></span></span> ייתכן <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">θ</span></span></span></span></span></span> או <span class="ltr"><span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>36</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>−</mo><mi>θ</mi></mrow><annotation encoding="application/x-tex">360^\circ - \theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.7574em; vertical-align: -0.0833em;"></span><span class="mord">36</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal" style="margin-right: 0.0278em;">θ</span></span></span></span></span></span>). תמיד יש לקבוע באופן חד-משמעי את הזווית הנכונה על סמך נתוני הבעיה!
+            </div>
+          </section>
+
+          <!-- Active Check Questions (2 questions for Stage 1) -->
+          
+        <section class="bg-white rounded-2xl border-2 border-blue-200 p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">
+              <span>בדיקת הבנה אקטיבית</span>
+              <span class="ltr font-mono">+25 XP</span>
+            </span>
+            <button type="button" onclick="toggleHintBox('tas1_s1_q1')" class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">
+              💡 רמז
+            </button>
+          </div>
+
+          <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">מדדנו את שלוש הזוויות של משולש כדורי תקין (Proper Spherical Triangle) על פני כדור הארץ וקיבלנו: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>9</mn><msup><mn>0</mn><mo>∘</mo></msup><mo separator="true">,</mo><mi>β</mi><mo>=</mo><mn>9</mn><msup><mn>0</mn><mo>∘</mo></msup><mo separator="true">,</mo><mi>γ</mi><mo>=</mo><mn>9</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">\alpha = 90^\circ, \beta = 90^\circ, \gamma = 90^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.4306em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.8686em; vertical-align: -0.1944em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>. האם משולש כזה אפשרי?</h4>
+
+          <div id="hint_tas1_s1_q1" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+            <strong>רמז:</strong> בדקו את התנאי המופיע בעמוד 1 של תרגול 1: <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>≤</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo>+</mo><mi>C</mi><mo>≤</mo><mn>54</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ \le A + B + C \le 540^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8101em; vertical-align: -0.136em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.7667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.7667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal" style="margin-right: 0.0502em;">B</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8193em; vertical-align: -0.136em;"></span><span class="mord mathnormal" style="margin-right: 0.0715em;">C</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">54</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>.
+          </div>
+
+          <div class="space-y-2.5">
+            
+                <button type="button" onclick="handleMCSelect('tas1_s1_q1', 0, 1)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                  <span class="leading-relaxed">לא, כי סכום הזוויות במשולש חייב להיות בדיוק <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>.</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q1', 1, 1)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                  <span class="leading-relaxed">כן! סכום הזוויות כאן הוא <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>27</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">270^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">27</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>, שנמצא בתוך התחום החוקי <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup><mo>≤</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>+</mo><mi>γ</mi><mo>≤</mo><mn>54</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ \le \alpha+\beta+\gamma \le 540^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8101em; vertical-align: -0.136em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6667em; vertical-align: -0.0833em;"></span><span class="mord mathnormal" style="margin-right: 0.0037em;">α</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0528em;">β</span><span class="mspace" style="margin-right: 0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right: 0.2222em;"></span></span><span class="base"><span class="strut" style="height: 0.8304em; vertical-align: -0.1944em;"></span><span class="mord mathnormal" style="margin-right: 0.0556em;">γ</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">54</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> (זהו שמינית כדור).</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q1', 2, 1)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                  <span class="leading-relaxed">לא, כי סכום הזוויות במשולש כדורי חייב להיות קטן מ-<span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>18</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">180^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">18</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>.</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q1', 3, 1)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                  <span class="leading-relaxed">רק אם הצלעות <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo separator="true">,</mo><mi>b</mi><mo separator="true">,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a, b, c</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.8889em; vertical-align: -0.1944em;"></span><span class="mord mathnormal">a</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">b</span><span class="mpunct">,</span><span class="mspace" style="margin-right: 0.1667em;"></span><span class="mord mathnormal">c</span></span></span></span></span> נמדדות במטרים ולא במעלות.</span>
+                </button>
+              
+          </div>
+
+          
+        </section>
+      
+
+          
+        <section class="bg-white rounded-2xl border-2 border-blue-200 p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">
+              <span>בדיקת הבנה אקטיבית</span>
+              <span class="ltr font-mono">+25 XP</span>
+            </span>
+            <button type="button" onclick="toggleHintBox('tas1_s1_q2')" class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">
+              💡 רמז
+            </button>
+          </div>
+
+          <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">במהלך פתרון בעיה בטריגונומטריה כדורית קיבלת מתוך משפט הסינוסים כי <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>sin</mi><mo>⁡</mo><mo stretchy="false">(</mo><mi>b</mi><mo stretchy="false">)</mo><mo>=</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">\sin(b) = 0.5</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 1em; vertical-align: -0.25em;"></span><span class="mop">sin</span><span class="mopen">(</span><span class="mord mathnormal">b</span><span class="mclose">)</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6444em;"></span><span class="mord">0.5</span></span></span></span></span>. איזו זווית קשת <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi></mrow><annotation encoding="application/x-tex">b</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span></span></span></span></span> תבחר?</h4>
+
+          <div id="hint_tas1_s1_q2" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+            <strong>רמז:</strong> קראו את ההערה המודגשת בתחתית עמוד 1 ב-TAS1.pdf לגבי ריבוי זוויות.
+          </div>
+
+          <div class="space-y-2.5">
+            
+                <button type="button" onclick="handleMCSelect('tas1_s1_q2', 0, 2)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                  <span class="leading-relaxed">תמיד <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>3</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">b = 30^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>, כי פונקציית <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>arcsin</mi><mo>⁡</mo></mrow><annotation encoding="application/x-tex">\arcsin</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6679em;"></span><span class="mop">arcsin</span></span></span></span></span> במחשבון מחזירה רק את הערך הזה.</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q2', 1, 2)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                  <span class="leading-relaxed">תמיד <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>15</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">b = 150^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">15</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>, כי קשתות על כדור תמיד גדולות מ-<span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">90^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">9</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>.</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q2', 2, 2)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                  <span class="leading-relaxed">קיימים שני פתרונות אפשריים (<span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>3</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">b = 30^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">3</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span> או <span><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>15</mn><msup><mn>0</mn><mo>∘</mo></msup></mrow><annotation encoding="application/x-tex">b = 150^\circ</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height: 0.6944em;"></span><span class="mord mathnormal">b</span><span class="mspace" style="margin-right: 0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right: 0.2778em;"></span></span><span class="base"><span class="strut" style="height: 0.6741em;"></span><span class="mord">15</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height: 0.6741em;"><span class="" style="top: -3.063em; margin-right: 0.05em;"><span class="pstrut" style="height: 2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mbin mtight">∘</span></span></span></span></span></span></span></span></span></span></span></span>), ויש להכריע ביניהם בעזרת נתוני הבעיה (כגון משפט הקוסינוסים או מיקום הרביע).</span>
+                </button>
+              
+                <button type="button" onclick="handleMCSelect('tas1_s1_q2', 3, 2)" class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800">
+                  <span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">4</span>
+                  <span class="leading-relaxed">אין פתרון ממשי למשוואה זו על פני כדור.</span>
+                </button>
+              
+          </div>
+
+          
+        </section>
+      
+        
+      </div>
+
+    <!-- STAGE BOTTOM NAVIGATION -->
+    <div class="mt-10 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+      <button id="prevStageBtn" class="px-5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 font-bold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none flex items-center gap-2 transition" disabled="">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        <span>לשלב הקודם</span>
+      </button>
+
+      <div id="bottomPageTag" class="text-xs font-semibold text-slate-500">עמוד 1 מתוך 4 ב-TAS1.pdf</div>
+
+      <button id="nextStageBtn" class="px-6 py-3 rounded-xl bg-blue-600 text-white font-bold text-sm hover:bg-blue-700 shadow-sm hover:shadow flex items-center gap-2 transition">
+        <span id="nextStageBtnLabel">המשך לשלב הבא</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+      </button>
+    </div>
+
+    <!-- MANDATORY AI DISCLAIMER -->
+    <footer class="mt-10 mb-4 p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-slate-800 text-xs sm:text-sm text-center font-medium">
+      ⚠️ אני מערכת בינה מלאכותית ועלול לטעות. יש לאמת את המידע מול חומרי הקורס הרשמיים, ובמקרה של ספק לפנות לצוות הקורס.
+    </footer>
+  </main>
+
+  <!-- CUSTOM RESET MODAL (NO window.confirm/alert) -->
+  <div id="resetModal" class="fixed inset-0 z-50 bg-slate-900/50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-extrabold text-slate-900">לאפס את כל ההתקדמות והתשובות?</h3>
+      <p class="text-sm text-slate-600 mt-2">כל נקודות ה-XP, השאלות שענית עליהן ושלבי התרגיל המספרי יאופסו כדי שתוכל לתרגל מחדש.</p>
+      <div class="mt-5 flex justify-end gap-3">
+        <button id="cancelResetBtn" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-50">ביטול</button>
+        <button id="confirmResetBtn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold hover:bg-rose-700">אפס הכל</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /*************************************************************************
+     * APPLICATION STATE & PERSISTENCE
+     *************************************************************************/
+    const STORAGE_KEY = 'technion_space_tas1_v1';
+
+    const initialState = {
+      currentStage: 0,
+      xp: 0,
+      mcAnswers: {},      // { qId: { selectedIdx, correct } }
+      numericSolved: {},  // { stepId: { values: {}, solved: boolean, attempts: number } }
+      proofRevealed: {}   // { proofId: boolean }
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? { ...initialState, ...JSON.parse(saved) } : { ...initialState };
+      } catch (e) {
+        return { ...initialState };
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage unavailable', e);
+      }
+    }
+
+    /*************************************************************************
+     * STAGES DEFINITION (COVERING ALL 4 PAGES OF TAS1.pdf)
+     *************************************************************************/
+    const STAGES = [
+      {
+        id: 0,
+        shortName: '1. טריגונומטריה כדורית',
+        title: 'שלב 1: טריגונומטריה כדורית (ספרית) מול מישורית',
+        pageRef: 'עמוד 1 מתוך 4 ב-TAS1.pdf',
+        subtitle: 'כיצד מחשבים זוויות ומסלולים על פני כדור? הכרת משולש כדורי תקין (Proper Spherical Triangle), משפטי הקוסינוסים והסינוסים הכדוריים.',
+        render: () => `
+          <!-- Concept Card 1: Geometry of Spherical Triangle -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+              עמוד 1 • גיאומטריה על פני כדור (<span class="ltr">Spherical Trigonometry</span>)
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">מדוע אנו זקוקים לטריגונומטריה כדורית בהנדסת חלל?</h2>
+            <p class="text-slate-700 leading-relaxed text-sm sm:text-base">
+              בניתוח שינוי מסלול של לוויין הנע סביב כדור הארץ (למשל מעבר בין מישורי מסלול בעלי אינקלינציה שונה), המסלולים משורטטים על פני <strong>ספירת הייחוס (הכדור)</strong>. בניגוד למשולש מישורי שטוח:
+            </p>
+            <div class="grid sm:grid-cols-2 gap-3.5 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-extrabold text-slate-900">מהן "הצלעות" <span class="ltr">$a, b, c$</span>?</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  הצלעות <span class="ltr">$a, b, c$</span> הן <strong>קשתות על פני הכדור</strong> השייכות למעגלים גדולים (<span class="ltr">Great Circles</span> — מעגלים שמרכזם מתלכד עם מרכז הכדור, הנקודה האדומה בשרטוט). <strong>אורך כל קשת נמדד בזווית (ברדיאנים או מעלות)</strong> הנשענת עליה ממרכז הכדור!
+                </p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <div class="font-extrabold text-slate-900">מהן "הזוויות" <span class="ltr">$\\alpha, \\beta, \\gamma$</span> (או <span class="ltr">$A, B, C$</span>)?</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  הזוויות בקודקודי המשולש הכדורי הן <strong>הזוויות הדיהדרליות (הזוויות בין המישורים)</strong> של המעגלים הגדולים הנחתכים בכל קודקוד.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive 3D Spherical Triangle Canvas -->
+            <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 text-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-blue-400">סימולטור אינטראקטיבי • <span class="ltr">Proper Spherical Triangle</span></span>
+                  <h3 class="text-base font-extrabold text-white">חקרו משולש כדורי על פני ספירה</h3>
+                </div>
+                <div class="flex gap-2 text-xs">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 ltr font-mono" id="sphAngleSumBadge">α+β+γ = 215°</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 border border-cyan-400/40 text-cyan-300 ltr font-mono" id="sphSideSumBadge">a+b+c = 165°</span>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-5 gap-4 items-center">
+                <div class="md:col-span-3">
+                  <canvas id="sphericalCanvas" class="w-full h-64 sm:h-72 rounded-xl bg-slate-950 border border-slate-800 block"></canvas>
+                </div>
+                <div class="md:col-span-2 space-y-3 bg-slate-800/90 p-4 rounded-xl border border-slate-700 text-xs">
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>צלע/קשת <span class="ltr text-amber-400">$b$</span></span>
+                      <span class="ltr font-mono text-amber-300" id="sphBVal">60°</span>
+                    </div>
+                    <input type="range" id="sphBSlider" min="20" max="120" step="5" value="60" class="w-full cursor-pointer" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>צלע/קשת <span class="ltr text-cyan-400">$c$</span></span>
+                      <span class="ltr font-mono text-cyan-300" id="sphCVal">70°</span>
+                    </div>
+                    <input type="range" id="sphCSlider" min="20" max="120" step="5" value="70" class="w-full cursor-pointer" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>זווית בין המישורים <span class="ltr text-rose-400">$\\alpha$</span></span>
+                      <span class="ltr font-mono text-rose-300" id="sphAlphaVal">75°</span>
+                    </div>
+                    <input type="range" id="sphAlphaSlider" min="20" max="150" step="5" value="75" class="w-full cursor-pointer" />
+                  </div>
+
+                  <div class="p-3 rounded-lg bg-slate-900 border border-slate-700 space-y-1 ltr font-mono text-[11px]">
+                    <div class="text-slate-400">// חישוב לפי משפט הקוסינוסים הכדורי:</div>
+                    <div class="text-emerald-400 font-bold" id="sphComputedA">a = 68.7°</div>
+                    <div class="text-slate-300" id="sphComputedBetaGamma">β = 64.9°, γ = 75.1°</div>
+                  </div>
+                  <p class="text-[11px] text-slate-300 leading-relaxed">
+                    שימו לב: סכום הזוויות במשולש כדורי <strong>תמיד גדול מ-<span class="ltr">$180^\\circ$</span></strong> (<span class="ltr">$180^\\circ \\le \\alpha+\\beta+\\gamma \\le 540^\\circ$</span>), וסכום הקשתות מקיים <span class="ltr">$0^\\circ \\le a+b+c \\le 360^\\circ$</span>.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Card 2: Comparison Table of Laws -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-bold">
+              עמוד 1 • השוואת נוסחאות: מישור מול כדור
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">משפטי הקוסינוסים והסינוסים בטריגונומטריה כדורית</h3>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm text-right">
+                <thead class="bg-slate-900 text-white">
+                  <tr>
+                    <th class="p-3 font-bold">המשפט</th>
+                    <th class="p-3 font-bold">טריגונומטריה מישורית</th>
+                    <th class="p-3 font-bold">טריגונומטריה כדורית (<span class="ltr">Proper Spherical</span>)</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-200 bg-white">
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הקוסינוסים לצלעות</td>
+                    <td class="p-3 ltr text-center">$$c^2 = a^2 + b^2 - 2ab\\cos\\gamma$$</td>
+                    <td class="p-3 ltr text-center bg-blue-50/40">$$\\cos a = \\cos b\\cos c + \\sin b\\sin c\\cos\\alpha$$</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הקוסינוסים לזוויות<br><span class="text-xs font-normal text-slate-500">(ייחודי לכדור!)</span></td>
+                    <td class="p-3 text-center text-slate-500">אין מקבילה (הזוויות קובעות רק דמיון, לא גודל)</td>
+                    <td class="p-3 ltr text-center bg-blue-50/40">$$\\cos\\alpha = -\\cos\\beta\\cos\\gamma + \\sin\\beta\\sin\\gamma\\cos a$$</td>
+                  </tr>
+                  <tr>
+                    <td class="p-3 font-bold text-slate-900">משפט הסינוסים</td>
+                    <td class="p-3 ltr text-center">$$\\frac{a}{\\sin\\alpha} = \\frac{b}{\\sin\\beta} = \\frac{c}{\\sin\\gamma}$$</td>
+                    <td class="p-3 ltr text-center bg-blue-50/40">$$\\frac{\\sin(a)}{\\sin(\\alpha)} = \\frac{\\sin(b)}{\\sin(\\beta)} = \\frac{\\sin(c)}{\\sin(\\gamma)}$$</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+              <strong>⚠️ דגש קריטי מהתרגול:</strong> בהינתן ערך של סינוס או קוסינוס של זווית, קיימים <strong>2 פתרונות אפשריים</strong> במעגל היחידה (למשל עבור <span class="ltr">$\\sin\\theta = 0.5$</span> ייתכן <span class="ltr">$30^\\circ$</span> או <span class="ltr">$150^\\circ$</span>; עבור <span class="ltr">$\\cos\\theta$</span> ייתכן <span class="ltr">$\\theta$</span> או <span class="ltr">$360^\\circ - \\theta$</span>). תמיד יש לקבוע באופן חד-משמעי את הזווית הנכונה על סמך נתוני הבעיה!
+            </div>
+          </section>
+
+          <!-- Active Check Questions (2 questions for Stage 1) -->
+          ${renderMCQuestion({
+            id: 'tas1_s1_q1',
+            question: 'מדדנו את שלוש הזוויות של משולש כדורי תקין (Proper Spherical Triangle) על פני כדור הארץ וקיבלנו: $\\alpha = 90^\\circ, \\beta = 90^\\circ, \\gamma = 90^\\circ$. האם משולש כזה אפשרי?',
+            options: [
+              'לא, כי סכום הזוויות במשולש חייב להיות בדיוק $180^\\circ$.',
+              'כן! סכום הזוויות כאן הוא $270^\\circ$, שנמצא בתוך התחום החוקי $180^\\circ \\le \\alpha+\\beta+\\gamma \\le 540^\\circ$ (זהו שמינית כדור).',
+              'לא, כי סכום הזוויות במשולש כדורי חייב להיות קטן מ-$180^\\circ$.',
+              'רק אם הצלעות $a, b, c$ נמדדות במטרים ולא במעלות.'
+            ],
+            correctIdx: 1,
+            hint: 'בדקו את התנאי המופיע בעמוד 1 של תרגול 1: $180^\\circ \\le A + B + C \\le 540^\\circ$.',
+            explanation: 'מצוין! אם תצא מהקוטב הצפוני לאורך קו אורך $0^\\circ$ עד קו המשווה, תפנה ב-$90^\\circ$ מזרחה לאורך רבע מקו המשווה ($90^\\circ$), ותחזור צפונה לקוטב, תקבל משולש כדורי שכל שלוש זוויותיו הן $90^\\circ$ וסכומן $270^\\circ$!'
+          })}
+
+          ${renderMCQuestion({
+            id: 'tas1_s1_q2',
+            question: 'במהלך פתרון בעיה בטריגונומטריה כדורית קיבלת מתוך משפט הסינוסים כי $\\sin(b) = 0.5$. איזו זווית קשת $b$ תבחר?',
+            options: [
+              'תמיד $b = 30^\\circ$, כי פונקציית $\\arcsin$ במחשבון מחזירה רק את הערך הזה.',
+              'תמיד $b = 150^\\circ$, כי קשתות על כדור תמיד גדולות מ-$90^\\circ$.',
+              'קיימים שני פתרונות אפשריים ($b = 30^\\circ$ או $b = 150^\\circ$), ויש להכריע ביניהם בעזרת נתוני הבעיה (כגון משפט הקוסינוסים או מיקום הרביע).',
+              'אין פתרון ממשי למשוואה זו על פני כדור.'
+            ],
+            correctIdx: 2,
+            hint: 'קראו את ההערה המודגשת בתחתית עמוד 1 ב-TAS1.pdf לגבי ריבוי זוויות.',
+            explanation: 'מדויק! המחשבון נותן רק פתרון ראשי אחד ($30^\\circ$), אך גם $180^\\circ - 30^\\circ = 150^\\circ$ מקיים $\\sin(150^\\circ) = 0.5$. לכן חובה לבדוק את ההתאמה הפיזיקלית/גיאומטרית לנתוני הבעיה.'
+          })}
+        `
+      },
+
+      {
+        id: 1,
+        shortName: '2. בעיית שני הגופים',
+        title: 'שלב 2: בעיית שני הגופים והבעיה המוגבלת',
+        pageRef: 'עמוד 2 מתוך 4 ב-TAS1.pdf',
+        subtitle: 'גזירת משוואת התנועה היחסית משני גופים בחלל אל משוואת התנועה הבסיסית של לוויין סביב כדור הארץ.',
+        render: () => `
+          <!-- Concept Card 1: Derivation of Two-Body Relative Equation -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+              עמוד 2 • בעיית שני הגופים (<span class="ltr">Two-Body Problem</span>)
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">מהנחות היסוד ועד משוואת התנועה היחסית</h2>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              ברשותנו שתי מסות נקודתיות (או כדוריות סימטריות) $m_1$ ו-$m_2$ הנמצאות במיקומים $\\vec{r}_1$ ו-$\\vec{r}_2$ ביחס למערכת צירים אינרציאלית $O$. נגדיר את <strong>וקטור המיקום היחסי</strong> ממסה 1 אל מסה 2:
+            </p>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
+              $$\\vec{r}_{12} = \\vec{r}_2 - \\vec{r}_1$$
+            </div>
+
+            <div class="grid sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+              <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200">
+                <div class="font-bold text-amber-900 mb-1">הנחות המודל:</div>
+                <ul class="list-disc list-inside text-slate-700 space-y-1">
+                  <li>אין שינוי מסה בזמן: <span class="ltr">$\\frac{\\partial m}{\\partial t} = 0$</span> (ללא פליטת דלק).</li>
+                  <li>אין כוחות פנימיים או חיצוניים למעט כוח הכבידה ההדדי ביניהם.</li>
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200">
+                <div class="font-bold text-blue-900 mb-1">חוק הכבידה והחוק השלישי של ניוטון:</div>
+                <p class="text-slate-700 leading-relaxed">
+                  הכוח שמסה 1 מפעילה על מסה 2: <span class="ltr">$\\vec{F}_2 = -\\frac{G m_1 m_2}{r_{12}^3}\\vec{r}_{12}$</span>.<br/>
+                  הכוח שמסה 2 מפעילה על מסה 1: <span class="ltr">$\\vec{F}_1 = -\\vec{F}_2$</span>.
+                </p>
+              </div>
+            </div>
+
+            <!-- Interactive Step-by-Step Derivation -->
+            <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-emerald-400">פיתוח שלב-אחר-שלב (עמוד 2)</span>
+                <button onclick="revealNextTwoBodyStep()" id="twoBodyStepBtn" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition">
+                  חשוף את השלב הבא בפיתוח ↓
+                </button>
+              </div>
+
+              <div class="space-y-3 text-xs sm:text-sm" id="twoBodyDerivationBox">
+                <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700">
+                  <div class="text-blue-300 font-bold mb-1">שלב א': החוק השני של ניוטון לכל מסה בנפרד</div>
+                  <p class="text-slate-300">מכיוון שהמסה קבועה (<span class="ltr">$\\dot{m}=0$</span>), מתקיים <span class="ltr">$\\vec{F} = \\frac{d}{dt}(m\\vec{v}) = m\\ddot{\\vec{r}}$</span>, ולכן:</p>
+                  <div class="text-center mt-1">$$\\ddot{\\vec{r}}_1 = \\frac{\\vec{F}_1}{m_1}, \\qquad \\ddot{\\vec{r}}_2 = \\frac{\\vec{F}_2}{m_2}$$</div>
+                </div>
+
+                <div id="tbStep2" class="hidden p-3.5 rounded-xl bg-slate-800 border border-slate-700 animate-stage">
+                  <div class="text-blue-300 font-bold mb-1">שלב ב': גזירה פעמיים של המיקום היחסי $\\vec{r}_{12} = \\vec{r}_2 - \\vec{r}_1$</div>
+                  <div class="text-center">$$\\ddot{\\vec{r}}_{12} = \\ddot{\\vec{r}}_2 - \\ddot{\\vec{r}}_1 = \\frac{\\vec{F}_2}{m_2} - \\frac{\\vec{F}_1}{m_1} = \\frac{\\vec{F}_2}{m_2} + \\frac{\\vec{F}_2}{m_1} = \\vec{F}_2 \\left(\\frac{m_1 + m_2}{m_1 m_2}\\right)$$</div>
+                </div>
+
+                <div id="tbStep3" class="hidden p-3.5 rounded-xl bg-slate-800 border border-emerald-500/50 animate-stage">
+                  <div class="text-emerald-300 font-bold mb-1">שלב ג': הצבת $\\vec{F}_2$ וקבלת משוואת התנועה היחסית</div>
+                  <div class="text-center">$$\\ddot{\\vec{r}}_{12} = -G\\frac{m_1 + m_2}{r_{12}^3}\\vec{r}_{12}$$</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Concept Card 2: Restricted Two-Body Problem -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-bold">
+              עמוד 2 • בעיית שני הגופים המוגבלת (<span class="ltr">$M \\gg m$</span>)
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">המעבר למערכת כדור הארץ ולוויין</h3>
+            <p class="text-sm sm:text-base text-slate-700 leading-relaxed">
+              במקרה של לוויין המקיף את כדור הארץ, מסת כדור הארץ גדולה ב-21 סדרי גודל ממסת הלוויין:
+              <span class="ltr font-semibold">$M_E \\sim 10^{24}\\text{ kg}$</span> לעומת <span class="ltr font-semibold">$m_{\\text{sat}} \\sim 10^2\\text{--}10^3\\text{ kg}$</span>.
+              לכן מתקיים <span class="ltr">$M + m \\approx M$</span>, ואנו מגדירים את <strong>הקבוע הגרביטציוני של כדור הארץ</strong>:
+              <span class="ltr font-bold text-blue-700">$\\mu = G M_E \\approx 3.986 \\times 10^5\\,\\text{km}^3/\\text{s}^2$</span>.
+            </p>
+            <div class="bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-4 text-center">
+              $$\\ddot{\\vec{r}} = -\\mu \\frac{\\vec{r}}{r^3}$$
+              <p class="text-xs text-slate-600 mt-1">
+                זוהי <strong>משוואה דיפרנציאלית וקטורית, לא-ליניארית (בגלל $r^3$ במכנה), מסדר שני</strong>. ככלל, אין לה פתרון אנליטי סגור מפורש כפונקציה של הזמן $\\vec{r}(t)$!
+              </p>
+            </div>
+          </section>
+
+          <!-- Active Questions for Stage 2 -->
+          ${renderMCQuestion({
+            id: 'tas1_s2_q1',
+            question: 'מדוע משוואת התנועה $\\ddot{\\vec{r}} = -\\mu \\frac{\\vec{r}}{r^3}$ מוגדרת כמשוואה דיפרנציאלית לא-ליניארית?',
+            options: [
+              'כי הקבוע הגרביטציוני $\\mu$ משתנה עם הזמן.',
+              'כי הווקטור הנעלם $\\vec{r}$ מופיע במכנה בחזקה שלישית ($r^3 = (x^2+y^2+z^2)^{3/2}$), שאינה צירוף ליניארי של רכיבי $\\vec{r}$.',
+              'כי היא מכילה נגזרת שלישית של המיקום לפי הזמן.',
+              'כי מסת הלוויין קטנה בהרבה ממסת כדור הארץ.'
+            ],
+            correctIdx: 1,
+            hint: 'הסתכלו על הביטוי במכנה של אגף ימין: $r^3 = |\\vec{r}|^3$.',
+            explanation: 'בדיוק! הגודל $r = \\sqrt{x^2+y^2+z^2}$ מועלה בחזקה שלישית במכנה, ולכן המשוואה לא-ליניארית (וחסרת פתרון אנליטי סגור כפונקציה מפורשת של הזמן $t$, אף שניתן למצוא את צורת המסלול הגיאומטרית).'
+          })}
+
+          ${renderMCQuestion({
+            id: 'tas1_s2_q2',
+            question: 'בפיתוח משוואת התנועה היחסית $\\ddot{\\vec{r}}_{12} = \\ddot{\\vec{r}}_2 - \\ddot{\\vec{r}}_1$, איזה חוק פיזיקלי מאפשר להחליף את $\\vec{F}_1$ ב-$-\\vec{F}_2$?',
+            options: [
+              'החוק השלישי של ניוטון (חוק הפעולה והתגובה: $\\vec{F}_1 = -\\vec{F}_2$).',
+              'חוק שימור האנרגיה הקינטית.',
+              'משפט הסינוסים הכדורי.',
+              'הנחת המסה הזניחה $M \\gg m$.'
+            ],
+            correctIdx: 0,
+            hint: 'ראו בעמוד 2 את המעבר: $\\frac{\\vec{F}_2}{m_2} - \\frac{\\vec{F}_1}{m_1} = \\frac{\\vec{F}_2}{m_2} + \\frac{\\vec{F}_2}{m_1}$.',
+            explanation: 'נכון! הכוח שמסה 2 מפעילה על מסה 1 שווה בגודלו והפוך בכיוונו לכוח שמסה 1 מפעילה על מסה 2 ($\\vec{F}_1 = -\\vec{F}_2$).'
+          })}
+        `
+      },
+
+      {
+        id: 2,
+        shortName: '3. קבועי תנועה וזווית φ',
+        title: 'שלב 3: קבועי התנועה וזווית המסלול φ',
+        pageRef: 'עמודים 3–4 מתוך 4 ב-TAS1.pdf',
+        subtitle: 'גם בלי פתרון אנליטי בזמן, שתי מכפלות פשוטות חושפות שני גדלים שנשמרים לאורך כל המסלול: $\\vec{h}$ ו-$\\epsilon$, ומהן מוגדרת זווית המסלול $\\phi$.',
+        render: () => `
+          <!-- Conservation Laws Card -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-bold">
+              עמוד 3 • שני קבועי התנועה (<span class="ltr">Constants of Motion</span>)
+            </div>
+            <h2 class="text-xl font-extrabold text-slate-900">כיצד מפיקים מידע מלא על המסלול מתוך $\\ddot{\\vec{r}} = -\\mu\\frac{\\vec{r}}{r^3}$?</h2>
+
+            <div class="grid md:grid-cols-2 gap-4">
+              <!-- Constant 1: Specific Angular Momentum -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs font-extrabold text-blue-700">1. תנע זוויתי סגולי (<span class="ltr">$\\vec{h}$</span>)</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  נכפול את משוואת התנועה <strong>מכפלה וקטורית (קרוס) עם $\\vec{r}$ משמאל</strong>:
+                </p>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center text-xs">
+                  $$\\vec{r} \\times \\ddot{\\vec{r}} = -\\mu\\frac{\\vec{r} \\times \\vec{r}}{r^3} = \\vec{0} \\implies \\frac{d}{dt}(\\vec{r} \\times \\dot{\\vec{r}}) = \\vec{0}$$
+                  $$\\vec{h} = \\vec{r} \\times \\vec{v} = \\text{const}$$
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>משמעות פיזיקלית:</strong> הווקטור $\\vec{h}$ נשמר <strong>הן בגודלו והן בכיוונו</strong>! מכיוון ש-$\\vec{h}$ תמיד מאונך גם ל-$\\vec{r}$ וגם ל-$\\vec{v}$, <strong>תנועת הלוויין מתרחשת תמיד במישור קבוע במרחב</strong>.
+                </p>
+              </div>
+
+              <!-- Constant 2: Specific Mechanical Energy -->
+              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="text-xs font-extrabold text-emerald-700">2. אנרגיה מכנית סגולית (<span class="ltr">$\\epsilon$</span>)</div>
+                <p class="text-xs text-slate-700 leading-relaxed">
+                  נכפול את משוואת התנועה <strong>מכפלה סקלרית (דוט) עם $\\dot{\\vec{r}} = \\vec{v}$</strong>:
+                </p>
+                <div class="bg-white p-2.5 rounded-xl border border-slate-200 text-center text-xs">
+                  $$\\ddot{\\vec{r}} \\cdot \\dot{\\vec{r}} + \\mu\\frac{\\dot{\\vec{r}} \\cdot \\vec{r}}{r^3} = 0 \\implies \\frac{d}{dt}\\left(\\frac{v^2}{2} - \\frac{\\mu}{r}\\right) = 0$$
+                  $$\\epsilon = \\frac{v^2}{2} - \\frac{\\mu}{r} = \\text{const}$$
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">
+                  <strong>משמעות פיזיקלית:</strong> סכום האנרגיה הקינטית הסגולית ($v^2/2$) והאנרגיה הפוטנציאלית הסגולית ($-\\mu/r$) קבוע לאורך כל המסלול!
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Flight Path Angle Phi Simulator (Page 4) -->
+          <section class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-700 text-xs font-bold">
+              עמוד 4 • זווית המסלול (<span class="ltr">Flight Path Angle, $\\phi$</span>)
+            </div>
+            <h3 class="text-lg font-extrabold text-slate-900">הגדרת זווית המסלול $\\phi$ וסימולטור וקטורי</h3>
+            <p class="text-sm text-slate-700 leading-relaxed">
+              <strong>זווית המסלול $\\phi$</strong> מוגדרת <strong>מהאנך לווקטור המיקום $\\vec{r}$ (האופק המקומי) אל וקטור המהירות $\\vec{v}$</strong>. היא מוגדרת <strong>חיובית החוצה</strong> (התרחקות מכדוה"א, $0 < \\phi < 90^\\circ$) ו<strong>שלילית פנימה</strong> (התקרבות לכדוה"א, $-90^\\circ < \\phi < 0^\\circ$).
+            </p>
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center text-sm">
+              $$h = |\\vec{r} \\times \\vec{v}| = r v \\sin(90^\\circ - \\phi) = r v \\cos\\phi \\implies \\cos\\phi = \\frac{h}{rv}$$
+            </div>
+
+            <!-- Interactive Flight Path Angle Canvas -->
+            <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 text-white space-y-4">
+              <div class="grid md:grid-cols-5 gap-4 items-center">
+                <div class="md:col-span-3">
+                  <canvas id="phiCanvas" class="w-full h-64 rounded-xl bg-slate-950 border border-slate-800 block"></canvas>
+                </div>
+                <div class="md:col-span-2 space-y-3 bg-slate-800 p-4 rounded-xl border border-slate-700 text-xs">
+                  <div>
+                    <div class="flex justify-between font-bold mb-1">
+                      <span>זווית מסלול (<span class="ltr text-amber-400">$\\phi$</span>)</span>
+                      <span class="ltr font-mono text-amber-300" id="phiSliderVal">+25°</span>
+                    </div>
+                    <input type="range" id="phiSlider" min="-75" max="75" step="1" value="25" class="w-full cursor-pointer" />
+                    <div class="flex justify-between text-[10px] text-slate-400 ltr mt-1">
+                      <span>-75° (פנימה)</span>
+                      <span>0° (מעגלי/אפסיס)</span>
+                      <span>+75° (החוצה)</span>
+                    </div>
+                  </div>
+
+                  <div class="p-3 rounded-lg bg-slate-900 border border-slate-700 space-y-1.5">
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">מכפלה סקלרית <span class="ltr">$\\vec{r} \\cdot \\vec{v}$</span>:</span>
+                      <span class="ltr font-mono font-bold" id="rdotvSignOut">&gt; 0 (חיובית)</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span class="text-slate-400">יחס <span class="ltr">$\\cos\\phi = h/(rv)$</span>:</span>
+                      <span class="ltr font-mono text-cyan-300" id="cosPhiOut">0.906</span>
+                    </div>
+                    <div class="text-emerald-300 font-semibold pt-1" id="phiMotionDesc">
+                      הלוויין מתרחק ממרכז כדור הארץ (עולה לכיוון האפוגיאה).
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Active Questions for Stage 3 -->
+          ${renderMCQuestion({
+            id: 'tas1_s3_q1',
+            question: 'מתי זווית המסלול $\\phi$ שווה לאפס בדיוק ($\\phi = 0^\\circ$)?',
+            options: [
+              'רק כאשר הלוויין מתרסק אנכית לתוך כדור הארץ.',
+              'כאשר וקטור המהירות $\\vec{v}$ מאונך לווקטור המיקום $\\vec{r}$ (כלומר $h = rv$) — מצב המתקיים בכל נקודה במסלול מעגלי, ובנקודות הפריאפסיס והאפואפסיס במסלול אליפטי.',
+              'רק כאשר האנרגיה המכנית הסגולית $\\epsilon = 0$.',
+              'כאשר התנע הזוויתי הסגולי $h = 0$.'
+            ],
+            correctIdx: 1,
+            hint: 'הציבו $\\phi = 0^\\circ$ בנוסחה $h = rv\\cos\\phi$ ובדקו בסימולטור למעלה.',
+            explanation: 'נכון מאוד! כאשר $\\phi = 0^\\circ$, המהירות משיקה לחלוטין לאופק המקומי (מאונכת ל-$\\vec{r}$), ולכן $\\cos\\phi = 1$ ו-$h = rv$. זה קורה תמיד במסלול מעגלי, ובנקודות הקיצון (פריגיאה ואפוגיאה) של אליפסה.'
+          })}
+
+          ${renderMCQuestion({
+            id: 'tas1_s3_q2',
+            question: 'חישבנו עבור לוויין כי $h = 50,000\\,\\text{km}^2/\\text{s}$, $r = 7,000\\,\\text{km}$ ו-$v = 7.5\\,\\text{km/s}$, כך ש-$\\arccos\\left(\\frac{h}{rv}\\right) = 17.75^\\circ$. בנוסף מצאנו כי $\\vec{r} \\cdot \\vec{v} = -16,000\\,\\text{km}^2/\\text{s} < 0$. מהי זווית המסלול $\\phi$?',
+            options: [
+              '$\\phi = +17.75^\\circ$',
+              '$\\phi = -17.75^\\circ$ (כי $\\vec{r} \\cdot \\vec{v} < 0$ מעיד על תנועה פנימה לעבר כדור הארץ)',
+              '$\\phi = 162.25^\\circ$',
+              '$\\phi = 0^\\circ$'
+            ],
+            correctIdx: 1,
+            hint: 'ראו בעמוד 4: $\\vec{r}\\cdot\\vec{v} < 0 \\Rightarrow -90^\\circ < \\phi < 0^\\circ$.',
+            explanation: 'מדויק! פונקציית $\\cos\\phi$ סימטרית ($\\cos(-17.75^\\circ) = \\cos(+17.75^\\circ)$). הסימן השלילי של המכפלה הסקלרית $\\vec{r}\\cdot\\vec{v} < 0$ מראה שהזווית בין $\\vec{r}$ ל-$\\vec{v}$ קהה ($>90^\\circ$), כלומר הלוויין מתקרב לכדוה"א ולכן $\\phi = -17.75^\\circ$.'
+          })}
+        `
+      },
+
+      {
+        id: 3,
+        shortName: '4. התרגיל המספרי המלא',
+        title: 'שלב 4: פתרון מודרך של התרגיל המספרי (עמוד 4)',
+        pageRef: 'עמוד 4 מתוך 4 ב-TAS1.pdf',
+        subtitle: 'עכשיו תורך! חשב בעצמך את הגדלים הפיזיקליים מתוך תנאי ההתחלה של הלוויין. המערכת תבדוק כל שלב (דיוק ±2%) ותיתן רמזים במידת הצורך.',
+        render: () => `
+          <!-- Given Data Banner -->
+          <section class="bg-slate-900 text-white rounded-2xl p-6 shadow-md space-y-3 border border-slate-800">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-300 text-xs font-bold">
+              נתוני התרגיל הרשמי • עמוד 4 ב-TAS1.pdf
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold">נתונים וקטור מיקום ווקטור מהירות של לוויין סביב כדור הארץ:</h2>
+            <div class="grid sm:grid-cols-3 gap-3 bg-slate-800/90 p-4 rounded-xl border border-slate-700 text-xs sm:text-sm">
+              <div class="ltr text-center">
+                <div class="text-slate-400 text-xs mb-1">וקטור מיקום (<span class="ltr">km</span>)</div>
+                $$\\vec{r} = \\begin{bmatrix} -1.8 \\\\ 4.947 \\\\ 4.577 \\end{bmatrix} \\cdot 10^3\\,\\text{km}$$
+              </div>
+              <div class="ltr text-center">
+                <div class="text-slate-400 text-xs mb-1">וקטור מהירות (<span class="ltr">km/s</span>)</div>
+                $$\\vec{v} = \\begin{bmatrix} -7.472 \\\\ -2.269 \\\\ 0.369 \\end{bmatrix}\\,\\frac{\\text{km}}{\\text{s}}$$
+              </div>
+              <div class="ltr text-center">
+                <div class="text-slate-400 text-xs mb-1">הקבוע הגרביטציוני של כדוה"א</div>
+                $$\\mu = 3.986 \\cdot 10^5\\,\\frac{\\text{km}^3}{\\text{s}^2}$$
+              </div>
+            </div>
+            <p class="text-xs text-slate-300">
+              <strong>המשימה:</strong> חשב את האנרגיה המכנית הסגולית ($\\epsilon$), התנע הזוויתי הסגולי ($\\vec{h}$ ו-$h$) וזווית המסלול ($\\phi$) בארבעת השלבים הבאים:
+            </p>
+          </section>
+
+          <!-- Sub-step 4.1: Magnitudes r and v -->
+          ${renderNumericStep({
+            stepId: 'step_4_1',
+            stepNum: '4.1',
+            title: 'חישוב גודל רדיוס המיקום $r$ וגודל המהירות $v$',
+            prompt: 'חשב את הנורמה האוקלידית $r = \\sqrt{r_x^2 + r_y^2 + r_z^2}$ (ביחידות של $10^3\\,\\text{km}$, למשל $6.976$) ואת גודל המהירות $v = \\sqrt{v_x^2 + v_y^2 + v_z^2}$ (ביחידות $\\text{km/s}$):',
+            hint: 'הצב: $r = \\sqrt{(-1.8)^2 + 4.947^2 + 4.577^2} \\cdot 10^3\\,\\text{km}$, ו-$v = \\sqrt{(-7.472)^2 + (-2.269)^2 + 0.369^2}\\,\\text{km/s}$.',
+            fields: [
+              { key: 'r_kkm', label: 'גודל r (בכפולות של 10³ km):', unit: '× 10³ km', expected: 6.976, tol: 0.02, placeholder: 'לדוגמה: 6.976' },
+              { key: 'v_kms', label: 'גודל v (בק"מ לשנייה):', unit: 'km/s', expected: 7.818, tol: 0.02, placeholder: 'לדוגמה: 7.818' }
+            ],
+            successExplanation: 'מצוין! אכן $r = 6.976 \\cdot 10^3\\,\\text{km}$ (כלומר $6,976\\,\\text{km}$ ממרכז כדור הארץ) ומהירות הלוויין היא $v = 7.818\\,\\text{km/s}$.'
+          })}
+
+          <!-- Sub-step 4.2: Specific Mechanical Energy epsilon -->
+          ${renderNumericStep({
+            stepId: 'step_4_2',
+            stepNum: '4.2',
+            title: 'חישוב האנרגיה המכנית הסגולית $\\epsilon$',
+            prompt: 'השתמש בערכים $r = 6976\\,\\text{km}$ ו-$v = 7.818\\,\\text{km/s}$ ובנוסחה $\\epsilon = \\frac{v^2}{2} - \\frac{\\mu}{r}$ (שים לב ליחידות: $\\text{km}^2/\\text{s}^2$, כלומר הצב $r = 6976$ ולא $6.976$!):',
+            hint: 'חשב $\\frac{7.818^2}{2} - \\frac{3.986 \\cdot 10^5}{6976}$. שים לב שהתוצאה שלילית כי המסלול אליפטי סגור!',
+            fields: [
+              { key: 'eps', label: 'אנרגיה מכנית סגולית ε:', unit: 'km²/s²', expected: -26.58, tol: 0.02, placeholder: 'לדוגמה: -26.58' }
+            ],
+            successExplanation: 'כל הכבוד! $\\epsilon = \\frac{7.818^2}{2} - \\frac{398600}{6976} = 30.56 - 57.14 = -26.58\\,\\frac{\\text{km}^2}{\\text{s}^2}$. העובדה ש-$\\epsilon < 0$ מאשרת שזהו מסלול אליפטי סגור סביב כדור הארץ.'
+          })}
+
+          <!-- Sub-step 4.3: Specific Angular Momentum h -->
+          ${renderNumericStep({
+            stepId: 'step_4_3',
+            stepNum: '4.3',
+            title: 'חישוב וקטור התנע הזוויתי הסגולי $\\vec{h} = \\vec{r} \\times \\vec{v}$ וגודלו $h$',
+            prompt: 'חשב את המכפלה הווקטורית $\\vec{h} = \\vec{r} \\times \\vec{v}$ (הזן את הרכיבים $h_x, h_y, h_z$ ואת הגודל $h$ בכפולות של $10^3\\,\\frac{\\text{km}^2}{\\text{s}}$):',
+            hint: 'לפי דטרמיננטת המכפלה הווקטורית: $h_x = (r_y v_z - r_z v_y)$, $h_y = -(r_x v_z - r_z v_x)$, $h_z = (r_x v_y - r_y v_x)$. לדוגמה: $h_x = (4.947 \\cdot 0.369 - 4.577 \\cdot (-2.269)) \\cdot 10^3 = 12.21 \\cdot 10^3$.',
+            fields: [
+              { key: 'hx', label: 'רכיב h_x (× 10³):', unit: '× 10³ km²/s', expected: 12.21, tol: 0.025, placeholder: '12.21' },
+              { key: 'hy', label: 'רכיב h_y (× 10³):', unit: '× 10³ km²/s', expected: -33.54, tol: 0.025, placeholder: '-33.54' },
+              { key: 'hz', label: 'רכיב h_z (× 10³):', unit: '× 10³ km²/s', expected: 41.05, tol: 0.025, placeholder: '41.05' },
+              { key: 'hmag', label: 'גודל התנע הזוויתי הסגולי h (× 10³):', unit: '× 10³ km²/s', expected: 54.4, tol: 0.02, placeholder: '54.4' }
+            ],
+            successExplanation: 'מעולה! $\\vec{h} = [12.21, -33.54, 41.05]^T \\cdot 10^3\\,\\frac{\\text{km}^2}{\\text{s}}$, וגודלו $h = \\sqrt{12.21^2 + (-33.54)^2 + 41.05^2}\\cdot 10^3 = 54.4 \\cdot 10^3\\,\\frac{\\text{km}^2}{\\text{s}}$.'
+          })}
+
+          <!-- Sub-step 4.4: Flight Path Angle phi -->
+          ${renderNumericStep({
+            stepId: 'step_4_4',
+            stepNum: '4.4',
+            title: 'חישוב זווית המסלול $\\phi$ ובדיקת הסימן',
+            prompt: 'חשב את $\\phi = \\arccos\\left(\\frac{h}{rv}\\right)$ במעלות (Degrees), וקבע את הסימן הנכון על סמך סימן המכפלה הסקלרית $\\vec{r} \\cdot \\vec{v}$:',
+            hint: 'הצב $h = 54.4 \\cdot 10^3$, $r = 6.976 \\cdot 10^3$, $v = 7.818$. תקבל $\\arccos(0.9974) \\approx 4.12^\\circ$. מכיוון ש-$\\vec{r}\\cdot\\vec{v} = (-1.8)(-7.472) + (4.947)(-2.269) + (4.577)(0.369) = +3.91 \\cdot 10^3 > 0$, הזווית חיובית!',
+            fields: [
+              { key: 'rdotv', label: 'מכפלה סקלרית r · v (× 10³):', unit: '× 10³ km²/s', expected: 3.91, tol: 0.03, placeholder: '3.91' },
+              { key: 'phi', label: 'זווית המסלול φ (במעלות):', unit: 'deg (°)', expected: 4.12, tol: 0.03, placeholder: '4.12' }
+            ],
+            successExplanation: 'השלמת בהצלחה את כל התרגיל של עמוד 4! מכיוון ש-$\\vec{r}\\cdot\\vec{v} = 3.91 \\cdot 10^3 > 0$, אנו בוחרים בפתרון החיובי $\\phi = +4.12^\\circ$ (ולא $355.88^\\circ$ / $-4.12^\\circ$), כלומר הלוויין נמצא כעת בחלק העולה של המסלול ומתרחק מכדור הארץ.'
+          })}
+        `
+      }
+    ];
+
+    /*************************************************************************
+     * UI COMPONENTS: MULTIPLE CHOICE & NUMERIC SOLVER
+     *************************************************************************/
+    function renderMCQuestion({ id, question, options, correctIdx, hint, explanation }) {
+      const saved = state.mcAnswers[id];
+      const answered = Boolean(saved);
+
+      return `
+        <section class="bg-white rounded-2xl border-2 ${answered ? (saved.correct ? 'border-emerald-300' : 'border-amber-300') : 'border-blue-200'} p-6 shadow-xs space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-bold">
+              <span>בדיקת הבנה אקטיבית</span>
+              <span class="ltr font-mono">+25 XP</span>
+            </span>
+            <button type="button" onclick="toggleHintBox('${id}')" class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">
+              💡 רמז
+            </button>
+          </div>
+
+          <h4 class="text-base sm:text-lg font-extrabold text-slate-900 leading-snug">${question}</h4>
+
+          <div id="hint_${id}" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+            <strong>רמז:</strong> ${hint}
+          </div>
+
+          <div class="space-y-2.5">
+            ${options.map((opt, idx) => {
+              let cls = 'border-slate-200 bg-slate-50 hover:bg-blue-50/70 hover:border-blue-300 text-slate-800';
+              let icon = `<span class="w-6 h-6 rounded-full border border-slate-300 bg-white text-xs font-bold flex items-center justify-center shrink-0">${idx + 1}</span>`;
+
+              if (answered) {
+                if (idx === correctIdx) {
+                  cls = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+                  icon = `<span class="w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold flex items-center justify-center shrink-0">✓</span>`;
+                } else if (idx === saved.selectedIdx && !saved.correct) {
+                  cls = 'border-rose-400 bg-rose-50 text-rose-950';
+                  icon = `<span class="w-6 h-6 rounded-full bg-rose-500 text-white text-xs font-bold flex items-center justify-center shrink-0">✕</span>`;
+                } else {
+                  cls = 'border-slate-200 bg-white opacity-60 text-slate-600';
+                }
+              }
+
+              return `
+                <button
+                  type="button"
+                  onclick="handleMCSelect('${id}', ${idx}, ${correctIdx})"
+                  class="w-full text-right p-3.5 rounded-xl border-2 transition flex items-center gap-3 text-sm ${cls}"
+                >
+                  ${icon}
+                  <span class="leading-relaxed">${opt}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${answered ? `
+            <div class="p-4 rounded-xl ${saved.correct ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-rose-50 border border-rose-200 text-rose-950'} text-xs sm:text-sm leading-relaxed">
+              <div class="font-extrabold mb-1">${saved.correct ? '🎉 מעולה! תשובה מדויקת' : '🤔 לא בדיוק — נסה שוב או קרא את ההסבר:'}</div>
+              <p>${explanation}</p>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    function renderNumericStep({ stepId, stepNum, title, prompt, hint, fields, successExplanation }) {
+      const record = state.numericSolved[stepId] || { values: {}, solved: false, feedback: null };
+
+      return `
+        <section class="bg-white rounded-2xl border-2 ${record.solved ? 'border-emerald-400' : 'border-slate-200'} p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-3 py-1 rounded-full ${record.solved ? 'bg-emerald-600' : 'bg-slate-900'} text-white text-xs font-bold ltr">
+                Step ${stepNum} ${record.solved ? '✓' : ''}
+              </span>
+              <span class="text-xs font-bold text-amber-600 ltr">+40 XP</span>
+            </div>
+            <button type="button" onclick="toggleHintBox('${stepId}')" class="px-3 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold hover:bg-amber-100 transition">
+              💡 הראה רמז לנוסחה
+            </button>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-extrabold text-slate-900">${title}</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">${prompt}</p>
+
+          <div id="hint_${stepId}" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed">
+            <strong>רמז:</strong> ${hint}
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-3 pt-1">
+            ${fields.map(f => {
+              const val = record.values[f.key] !== undefined ? record.values[f.key] : '';
+              return `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                  <label class="block text-xs font-bold text-slate-700">${f.label}</label>
+                  <div class="flex items-center gap-2">
+                    <input
+                      type="number"
+                      step="any"
+                      id="inp_${stepId}_${f.key}"
+                      value="${val}"
+                      placeholder="${f.placeholder}"
+                      class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-mono text-sm font-bold text-slate-900 focus:outline-none focus:border-blue-600"
+                    />
+                    <span class="text-xs font-mono text-slate-500 ltr shrink-0">${f.unit}</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onclick="checkNumericStep('${stepId}')"
+              class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-2xs transition"
+            >
+              בדוק תשובה ✓
+            </button>
+          </div>
+
+          ${record.feedback ? `
+            <div class="p-4 rounded-xl ${record.solved ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-rose-50 border border-rose-200 text-rose-950'} text-xs sm:text-sm leading-relaxed">
+              <div class="font-extrabold mb-1">${record.solved ? '🎉 כל הכבוד! החישוב מדויק' : '⚠️ שגיאת חישוב או יחידות'}</div>
+              <p>${record.solved ? successExplanation : record.feedback}</p>
+            </div>
+          ` : ''}
+        </section>
+      `;
+    }
+
+    /*************************************************************************
+     * INTERACTION HANDLERS
+     *************************************************************************/
+    window.toggleHintBox = function(id) {
+      const el = document.getElementById(`hint_${id}`);
+      if (el) {
+        el.classList.toggle('hidden');
+        renderKaTeXIn(el);
+      }
+    };
+
+    window.handleMCSelect = function(qId, selectedIdx, correctIdx) {
+      const prev = state.mcAnswers[qId];
+      const isCorrect = selectedIdx === correctIdx;
+      if ((!prev || !prev.correct) && isCorrect) {
+        state.xp += 25;
+      }
+      state.mcAnswers[qId] = { selectedIdx, correct: isCorrect };
+      saveState();
+      renderApp();
+    };
+
+    // Registry of numeric step configs for validation
+    const NUMERIC_CONFIGS = {
+      step_4_1: [
+        { key: 'r_kkm', label: 'r', expected: 6.976, tol: 0.02 },
+        { key: 'v_kms', label: 'v', expected: 7.818, tol: 0.02 }
+      ],
+      step_4_2: [
+        { key: 'eps', label: 'ε', expected: -26.58, tol: 0.02 }
+      ],
+      step_4_3: [
+        { key: 'hx', label: 'h_x', expected: 12.21, tol: 0.025 },
+        { key: 'hy', label: 'h_y', expected: -33.54, tol: 0.025 },
+        { key: 'hz', label: 'h_z', expected: 41.05, tol: 0.025 },
+        { key: 'hmag', label: 'h', expected: 54.4, tol: 0.02 }
+      ],
+      step_4_4: [
+        { key: 'rdotv', label: 'r · v', expected: 3.91, tol: 0.03 },
+        { key: 'phi', label: 'φ', expected: 4.12, tol: 0.03 }
+      ]
+    };
+
+    window.checkNumericStep = function(stepId) {
+      const fields = NUMERIC_CONFIGS[stepId];
+      if (!fields) return;
+
+      const values = {};
+      let allFilled = true;
+      let wrongLabels = [];
+
+      for (const f of fields) {
+        const inp = document.getElementById(`inp_${stepId}_${f.key}`);
+        const raw = inp ? inp.value.trim() : '';
+        if (raw === '' || isNaN(parseFloat(raw))) {
+          allFilled = false;
+        } else {
+          const num = parseFloat(raw);
+          values[f.key] = num;
+          const allowedErr = Math.max(Math.abs(f.expected) * f.tol, 0.05);
+          if (Math.abs(num - f.expected) > allowedErr) {
+            wrongLabels.push(f.label);
+          }
+        }
+      }
+
+      const prev = state.numericSolved[stepId] || { solved: false };
+
+      if (!allFilled) {
+        state.numericSolved[stepId] = {
+          values,
+          solved: false,
+          feedback: 'אנא מלא את כל שדות הקלט המספריים לפני הבדיקה.'
+        };
+      } else if (wrongLabels.length === 0) {
+        if (!prev.solved) {
+          state.xp += 40;
+        }
+        state.numericSolved[stepId] = {
+          values,
+          solved: true,
+          feedback: 'OK'
+        };
+      } else {
+        state.numericSolved[stepId] = {
+          values,
+          solved: false,
+          feedback: `בדוק שוב את החישוב עבור: ${wrongLabels.join(', ')}. ודא שהצבת נכון את הסימנים (פלוס/מינוס) ואת סדרי הגודל (× 10³). תוכל להיעזר בכפתור הרמז למעלה.`
+        };
+      }
+
+      saveState();
+      renderApp();
+    };
+
+    // Two-Body Step-by-Step Derivation Reveal
+    let tbRevealedCount = 1;
+    window.revealNextTwoBodyStep = function() {
+      tbRevealedCount++;
+      const s2 = document.getElementById('tbStep2');
+      const s3 = document.getElementById('tbStep3');
+      const btn = document.getElementById('twoBodyStepBtn');
+      if (tbRevealedCount >= 2 && s2) {
+        s2.classList.remove('hidden');
+        renderKaTeXIn(s2);
+      }
+      if (tbRevealedCount >= 3 && s3) {
+        s3.classList.remove('hidden');
+        renderKaTeXIn(s3);
+        if (btn) btn.textContent = '✓ הפיתוח הושלם';
+      }
+    };
+
+    /*************************************************************************
+     * CANVAS SIMULATORS (SPHERICAL TRIANGLE & FLIGHT PATH ANGLE)
+     *************************************************************************/
+    function initSphericalSimulator() {
+      const bSl = document.getElementById('sphBSlider');
+      const cSl = document.getElementById('sphCSlider');
+      const aSl = document.getElementById('sphAlphaSlider');
+      const canvas = document.getElementById('sphericalCanvas');
+      if (!bSl || !cSl || !aSl || !canvas) return;
+
+      const update = () => {
+        const bDeg = parseFloat(bSl.value);
+        const cDeg = parseFloat(cSl.value);
+        const alphaDeg = parseFloat(aSl.value);
+
+        document.getElementById('sphBVal').textContent = `${bDeg}°`;
+        document.getElementById('sphCVal').textContent = `${cDeg}°`;
+        document.getElementById('sphAlphaVal').textContent = `${alphaDeg}°`;
+
+        const deg2rad = Math.PI / 180;
+        const rad2deg = 180 / Math.PI;
+        const b = bDeg * deg2rad;
+        const c = cDeg * deg2rad;
+        const alpha = alphaDeg * deg2rad;
+
+        // Spherical law of cosines for sides: cos(a) = cos(b)cos(c) + sin(b)sin(c)cos(alpha)
+        const cosA = Math.max(-1, Math.min(1, Math.cos(b) * Math.cos(c) + Math.sin(b) * Math.sin(c) * Math.cos(alpha)));
+        const a = Math.acos(cosA);
+        const aDeg = a * rad2deg;
+
+        // Solve beta and gamma via spherical law of cosines
+        const cosBeta = Math.max(-1, Math.min(1, (Math.cos(b) - Math.cos(a) * Math.cos(c)) / (Math.sin(a) * Math.sin(c))));
+        const cosGamma = Math.max(-1, Math.min(1, (Math.cos(c) - Math.cos(a) * Math.cos(b)) / (Math.sin(a) * Math.sin(b))));
+        const betaDeg = Math.acos(cosBeta) * rad2deg;
+        const gammaDeg = Math.acos(cosGamma) * rad2deg;
+
+        const angleSum = alphaDeg + betaDeg + gammaDeg;
+        const sideSum = aDeg + bDeg + cDeg;
+
+        document.getElementById('sphComputedA').textContent = `a = ${aDeg.toFixed(1)}°`;
+        document.getElementById('sphComputedBetaGamma').textContent = `β = ${betaDeg.toFixed(1)}°, γ = ${gammaDeg.toFixed(1)}°`;
+        document.getElementById('sphAngleSumBadge').textContent = `α+β+γ = ${angleSum.toFixed(0)}°`;
+        document.getElementById('sphSideSumBadge').textContent = `a+b+c = ${sideSum.toFixed(0)}°`;
+
+        // Draw 3D projected sphere & great-circle arcs on canvas
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+        const cx = W / 2;
+        const cy = H / 2;
+        const R = Math.min(W, H) * 0.41;
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, W, H);
+
+        // Sphere outline and subtle latitude/equator ellipses
+        ctx.strokeStyle = '#334155';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = '#1E293B';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, R, R * 0.32, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Construct 3D unit vectors A, B, C on unit sphere
+        // Place A near front-left, C along meridian at arc b, B at angle alpha from AC
+        const A3 = normalize3([0.35, -0.75, 0.56]);
+        // Tangent basis at A
+        const up = [0, 0, 1];
+        const t1 = normalize3(cross3(up, A3)); // roughly east
+        const t2 = normalize3(cross3(A3, t1)); // roughly north
+
+        // Direction toward C (angle +alpha/2 from t1) and toward B (angle -alpha/2 from t1)
+        const dirC = normalize3(add3(scale3(t1, Math.cos(alpha * 0.45)), scale3(t2, Math.sin(alpha * 0.45))));
+        const dirB = normalize3(add3(scale3(t1, Math.cos(-alpha * 0.55)), scale3(t2, Math.sin(-alpha * 0.55))));
+
+        const C3 = add3(scale3(A3, Math.cos(b)), scale3(dirC, Math.sin(b)));
+        const B3 = add3(scale3(A3, Math.cos(c)), scale3(dirB, Math.sin(c)));
+
+        // Project 3D (x: depth, y: horizontal, z: vertical) -> screen
+        const proj = (v) => ({
+          x: cx + v[1] * R,
+          y: cy - v[2] * R
+        });
+
+        // Draw radii from center (red dot) to A, B, C
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.lineWidth = 1;
+        [A3, B3, C3].forEach(P => {
+          const p2 = proj(P);
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(p2.x, p2.y);
+          ctx.stroke();
+        });
+
+        // Helper to draw SLERP great-circle arc
+        const drawArc = (P, Q, color, label) => {
+          ctx.strokeStyle = color;
+          ctx.lineWidth = 2.8;
+          ctx.beginPath();
+          const dot = Math.max(-1, Math.min(1, dot3(P, Q)));
+          const omega = Math.acos(dot);
+          const steps = 40;
+          for (let i = 0; i <= steps; i++) {
+            const t = i / steps;
+            let pt;
+            if (omega < 0.001) pt = P;
+            else {
+              const s1 = Math.sin((1 - t) * omega) / Math.sin(omega);
+              const s2 = Math.sin(t * omega) / Math.sin(omega);
+              pt = add3(scale3(P, s1), scale3(Q, s2));
+            }
+            const s = proj(pt);
+            if (i === 0) ctx.moveTo(s.x, s.y);
+            else ctx.lineTo(s.x, s.y);
+          }
+          ctx.stroke();
+
+          // Label midpoint
+          const mid = normalize3(add3(P, Q));
+          const sm = proj(mid);
+          ctx.fillStyle = color;
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(label, sm.x + 6, sm.y - 6);
+        };
+
+        drawArc(A3, C3, '#FBBF24', 'b');
+        drawArc(A3, B3, '#38BDF8', 'c');
+        drawArc(B3, C3, '#34D399', 'a');
+
+        // Draw Center Red Dot (as in Page 1 diagram)
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw Vertices A, B, C
+        const drawVertex = (P, text) => {
+          const s = proj(P);
+          ctx.fillStyle = '#F8FAFC';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#F8FAFC';
+          ctx.font = 'bold 13px Inter, sans-serif';
+          ctx.fillText(text, s.x - 14, s.y - 8);
+        };
+        drawVertex(A3, 'A (α)');
+        drawVertex(B3, 'B (β)');
+        drawVertex(C3, 'C (γ)');
+      };
+
+      bSl.oninput = update;
+      cSl.oninput = update;
+      aSl.oninput = update;
+      update();
+    }
+
+    // 3D Vector math helpers for Spherical Canvas
+    function dot3(a, b) { return a[0]*b[0] + a[1]*b[1] + a[2]*b[2]; }
+    function cross3(a, b) { return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+    function scale3(a, s) { return [a[0]*s, a[1]*s, a[2]*s]; }
+    function add3(a, b) { return [a[0]+b[0], a[1]+b[1], a[2]+b[2]]; }
+    function normalize3(a) {
+      const len = Math.hypot(a[0], a[1], a[2]) || 1;
+      return [a[0]/len, a[1]/len, a[2]/len];
+    }
+
+    function initPhiSimulator() {
+      const slider = document.getElementById('phiSlider');
+      const canvas = document.getElementById('phiCanvas');
+      if (!slider || !canvas) return;
+
+      const update = () => {
+        const phiDeg = parseFloat(slider.value);
+        const signStr = phiDeg > 0 ? `+${phiDeg}°` : `${phiDeg}°`;
+        document.getElementById('phiSliderVal').textContent = signStr;
+
+        const phiRad = (phiDeg * Math.PI) / 180;
+        const cosPhi = Math.cos(phiRad);
+        document.getElementById('cosPhiOut').textContent = cosPhi.toFixed(3);
+
+        const rdotvEl = document.getElementById('rdotvSignOut');
+        const descEl = document.getElementById('phiMotionDesc');
+        if (phiDeg > 0) {
+          rdotvEl.textContent = '> 0 (חיובית)';
+          rdotvEl.className = 'ltr font-mono font-bold text-emerald-400';
+          descEl.textContent = 'φ > 0 (החוצה): הלוויין מתרחק ממרכז כדור הארץ (עולה לאפוגיאה).';
+        } else if (phiDeg < 0) {
+          rdotvEl.textContent = '< 0 (שלילית)';
+          rdotvEl.className = 'ltr font-mono font-bold text-rose-400';
+          descEl.textContent = 'φ < 0 (פנימה): הלוויין מתקרב למרכז כדור הארץ (יורד לפריגיאה).';
+        } else {
+          rdotvEl.textContent = '= 0 (אפס)';
+          rdotvEl.className = 'ltr font-mono font-bold text-cyan-400';
+          descEl.textContent = 'φ = 0°: המהירות מאונכת לרדיוס (מסלול מעגלי או נקודת קיצון).';
+        }
+
+        // Draw diagram matching Page 4 of TAS1.pdf
+        const ctx = canvas.getContext('2d');
+        const rect = canvas.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = rect.width * dpr;
+        canvas.height = rect.height * dpr;
+        ctx.scale(dpr, dpr);
+
+        const W = rect.width;
+        const H = rect.height;
+
+        ctx.fillStyle = '#020617';
+        ctx.fillRect(0, 0, W, H);
+
+        const earthX = W * 0.22;
+        const earthY = H * 0.62;
+        const satX = W * 0.65;
+        const satY = H * 0.54;
+
+        // Draw Earth
+        ctx.fillStyle = '#2563EB';
+        ctx.beginPath();
+        ctx.arc(earthX, earthY, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#93C5FD';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '11px Heebo, sans-serif';
+        ctx.fillText('כדוה"א', earthX - 18, earthY + 36);
+
+        // Vector r from Earth to Satellite
+        const dx = satX - earthX;
+        const dy = satY - earthY;
+        const rLen = Math.hypot(dx, dy);
+        const ux = dx / rLen; // radial unit vector outward
+        const uy = dy / rLen;
+
+        // Local horizontal perpendicular to r (pointing generally up-left)
+        const tx = uy;
+        const ty = -ux;
+
+        drawArrow(ctx, earthX, earthY, satX, satY, '#38BDF8', 2.5);
+        ctx.fillStyle = '#38BDF8';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('r', (earthX + satX) / 2, (earthY + satY) / 2 + 18);
+
+        // Local Horizon line (perpendicular to r)
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(satX - tx * 90, satY - ty * 90);
+        ctx.lineTo(satX + tx * 110, satY + ty * 110);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Right-angle square marker
+        const sq = 10;
+        ctx.strokeStyle = '#94A3B8';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(satX - ux * sq, satY - uy * sq);
+        ctx.lineTo(satX - ux * sq + tx * sq, satY - uy * sq + ty * sq);
+        ctx.lineTo(satX + tx * sq, satY + ty * sq);
+        ctx.stroke();
+
+        // Velocity vector v rotated by phi from local horizontal toward +r (outward)
+        const vxDir = tx * Math.cos(phiRad) + ux * Math.sin(phiRad);
+        const vyDir = ty * Math.cos(phiRad) + uy * Math.sin(phiRad);
+        const vLen = 85;
+        const vEndX = satX + vxDir * vLen;
+        const vEndY = satY + vyDir * vLen;
+
+        drawArrow(ctx, satX, satY, vEndX, vEndY, '#FBBF24', 3);
+        ctx.fillStyle = '#FBBF24';
+        ctx.font = 'bold 13px Inter, sans-serif';
+        ctx.fillText('v', vEndX + 8, vEndY);
+
+        // Draw angle arc phi between local horizon (tx, ty) and v
+        if (Math.abs(phiDeg) > 2) {
+          const aHoriz = Math.atan2(ty, tx);
+          const aVel = Math.atan2(vyDir, vxDir);
+          ctx.strokeStyle = phiDeg > 0 ? '#34D399' : '#FB7185';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(satX, satY, 36, aHoriz, aVel, phiDeg > 0);
+          ctx.stroke();
+          ctx.fillStyle = phiDeg > 0 ? '#34D399' : '#FB7185';
+          ctx.font = 'bold 12px Inter, sans-serif';
+          ctx.fillText(`φ = ${signStr}`, satX + 18, satY - 36);
+        }
+
+        // Draw Satellite dot
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.arc(satX, satY, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#FFEDD5';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      };
+
+      slider.oninput = update;
+      update();
+    }
+
+    function drawArrow(ctx, x1, y1, x2, y2, color, width) {
+      const headLen = 10;
+      const angle = Math.atan2(y2 - y1, x2 - x1);
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(x2, y2);
+      ctx.lineTo(x2 - headLen * Math.cos(angle - Math.PI / 6), y2 - headLen * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(x2 - headLen * Math.cos(angle + Math.PI / 6), y2 - headLen * Math.sin(angle + Math.PI / 6));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /*************************************************************************
+     * RENDER & NAVIGATION ENGINE
+     *************************************************************************/
+    function goToStage(idx) {
+      if (idx < 0 || idx >= STAGES.length) return;
+      state.currentStage = idx;
+      tbRevealedCount = 1;
+      saveState();
+      renderApp();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function computeOverallProgress() {
+      const totalItems = 6 + 4; // 6 MC questions + 4 numeric steps
+      const mcDone = Object.values(state.mcAnswers).filter(a => a.correct).length;
+      const numDone = Object.values(state.numericSolved).filter(s => s.solved).length;
+      return Math.round(((mcDone + numDone) / totalItems) * 100);
+    }
+
+    function renderKaTeXIn(el) {
+      if (window.renderMathInElement && el) {
+        renderMathInElement(el, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+    }
+
+    function renderApp() {
+      const stage = STAGES[state.currentStage];
+      const pct = computeOverallProgress();
+
+      document.getElementById('topStageLabel').textContent = `שלב ${stage.id + 1} מתוך ${STAGES.length}`;
+      document.getElementById('topProgressPct').textContent = `${pct}% הושלם`;
+      document.getElementById('xpDisplay').textContent = `${state.xp} XP`;
+
+      // Segmented progress bar
+      document.getElementById('topStepperBar').innerHTML = STAGES.map((s, i) => {
+        const bg = i < state.currentStage ? 'bg-emerald-500' : (i === state.currentStage ? 'bg-blue-600' : 'bg-slate-200');
+        return `<button type="button" onclick="goToStage(${i})" title="${s.title}" class="flex-1 h-full rounded-full ${bg} transition hover:opacity-80"></button>`;
+      }).join('');
+
+      // Stage navigation pills
+      document.getElementById('stageNavPills').innerHTML = STAGES.map((s, i) => {
+        const active = i === state.currentStage;
+        return `
+          <button
+            type="button"
+            onclick="goToStage(${i})"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition ${
+              active
+                ? 'bg-slate-900 text-white shadow-2xs'
+                : 'bg-white border border-slate-200 text-slate-600 hover:bg-blue-50 hover:text-blue-700'
+            }"
+          >
+            ${s.shortName}
+          </button>
+        `;
+      }).join('');
+
+      // Main content
+      const root = document.getElementById('stageRoot');
+      root.classList.remove('animate-stage');
+      void root.offsetWidth;
+      root.classList.add('animate-stage');
+
+      root.innerHTML = `
+        <div class="space-y-2 pb-1">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-bold">
+            ${stage.pageRef}
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">${stage.title}</h1>
+          <p class="text-sm sm:text-base text-slate-600 leading-relaxed">${stage.subtitle}</p>
+        </div>
+        ${stage.render()}
+      `;
+
+      // Bottom buttons
+      document.getElementById('prevStageBtn').disabled = state.currentStage === 0;
+      document.getElementById('bottomPageTag').textContent = stage.pageRef;
+      document.getElementById('nextStageBtnLabel').textContent =
+        state.currentStage === STAGES.length - 1 ? 'סיכום תרגול 1 ✓' : 'המשך לשלב הבא';
+
+      // Init simulators and math
+      initSphericalSimulator();
+      initPhiSimulator();
+      renderKaTeXIn(root);
+    }
+
+    // Navigation & Modal event listeners
+    document.getElementById('prevStageBtn').onclick = () => goToStage(state.currentStage - 1);
+    document.getElementById('nextStageBtn').onclick = () => {
+      if (state.currentStage < STAGES.length - 1) {
+        goToStage(state.currentStage + 1);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+
+    const resetModal = document.getElementById('resetModal');
+    document.getElementById('openResetModalBtn').onclick = () => {
+      resetModal.classList.remove('hidden');
+      resetModal.classList.add('flex');
+    };
+    document.getElementById('cancelResetBtn').onclick = () => {
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+    };
+    document.getElementById('confirmResetBtn').onclick = () => {
+      state = { ...initialState };
+      saveState();
+      resetModal.classList.add('hidden');
+      resetModal.classList.remove('flex');
+      renderApp();
+    };
+
+    window.addEventListener('resize', () => {
+      initSphericalSimulator();
+      initPhiSimulator();
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderApp();
+    });
+  </script>
+
+</body></html>

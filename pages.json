@@ -4,7 +4,10 @@
   },
   "courses": {
     "semester-5/space-engineering": "יסודות הנדסת חלל",
-    "semester-5/viscous-flow": "זרימה צמיגה"
+    "semester-5/viscous-flow": "זרימה צמיגה ומעבר חום",
+    "semester-5/control-theory": "תורת הבקרה",
+    "semester-5/compressible-flow": "זרימה דחיסה",
+    "semester-5/quantum-2": "פיסיקה קוונטית 2"
   },
   "pages": [
     {
@@ -16,6 +19,60 @@
     {
       "file": "semester-5/viscous-flow/lecture-6-lubrication-approximation.html",
       "title": "הרצאה 6: קירוב הסיכה, זרימה צמיגה ומעבר חום",
+      "kind": "הרצאה",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/control-theory/lecture-5-interactive-guide.html",
+      "title": "הרצאה 5: מדריך לימוד אינטראקטיבי",
+      "kind": "הרצאה",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/viscous-flow/lecture-5-interactive-guide.html",
+      "title": "הרצאה 5: מדריך לימוד אינטראקטיבי",
+      "kind": "הרצאה",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/viscous-flow/lectures-1-4-summary.html",
+      "title": "סיכום הרצאות 1–4",
+      "kind": "סיכום",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/compressible-flow/tirgul-5-supersonic-wind-tunnel.html",
+      "title": "תרגול 5: מנהרת רוח על-קולית",
+      "kind": "תרגול",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/quantum-2/rotations-spinors-angular-momentum.html",
+      "title": "מערכה 2: סיבובים, ספינורים והתנע הזוויתי הפנימי",
+      "kind": "סיכום",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/quantum-2/chapter-4-particle-in-em-field.html",
+      "title": "פרק 4: חלקיק קוונטי בשדה אלקטרומגנטי",
+      "kind": "סיכום",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/space-engineering/tirgul-1-dwell-time-hemispheres.html",
+      "title": "תרגיל 1: זמן שהייה מעל חצי הכדור הצפוני והדרומי",
+      "kind": "תרגול",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/space-engineering/tirgul-1-spherical-trigonometry-two-body.html",
+      "title": "תרגול 1: טריגונומטריה כדורית ובעיית שני הגופים",
+      "kind": "תרגול",
+      "added": "2026-12-08"
+    },
+    {
+      "file": "semester-5/space-engineering/lecture-3-conic-sections-energy-escape.html",
+      "title": "הרצאה 3: חתכים קוניים, אנרגיה ומסלולי מילוט",
       "kind": "הרצאה",
       "added": "2026-12-08"
     }
