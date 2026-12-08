@@ -83,6 +83,13 @@
       "kind": "הרצאה",
       "added": "2026-12-08",
       "source": "html-upload"
+    },
+    {
+      "file": "semester-5/control-theory/lecture-6-root-locus-high-gain.html",
+      "title": "הרצאה 6: מקום גאומטרי של שורשים ומגבלות הגבר גבוה",
+      "kind": "הרצאה",
+      "added": "2026-12-08",
+      "source": "gemini-canvas"
     }
   ],
   "covers": {
